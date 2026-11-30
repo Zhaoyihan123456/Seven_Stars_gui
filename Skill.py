@@ -3,13 +3,6 @@ from Shop import shopping
 import ui
 
 
-
-class Skill_info:
-    def __init__(self):
-        self.allskill = {'忍耐' : '1'}
-        self.my_skill = {}
-
-
 def skill(player):
     while True:
         ui.cls()

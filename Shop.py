@@ -1,4 +1,3 @@
-from basic_information import action_ids, action_info, basic_policy, introduce
 from game.Bandit import run_Bandit
 import numpy as np
 import time
@@ -23,21 +22,6 @@ P = {
     '赤龙' : 0.7
     }
 
-class Shop_info:
-    def __init__(self):
-        self.my_puzzle = {'天马': 0, '狗爪': 0}
-        self.puzzle_list = ['天马']
-        self.puzzle_state = []
-        self.puzzle_shop_reset()
-    
-    def puzzle_shop_reset(self):
-        self.puzzle_state = []
-        id = 0
-        for i, name in enumerate(self.puzzle_list):
-            if np.random.random() <= P[name]:
-                self.puzzle_state.append({'id': id, 'name': name, 'price': PRICE[name], 'num': 10})
-                id += 1
-        pass
 
 def shopping(player, cost, text, success):
     ui.cls()

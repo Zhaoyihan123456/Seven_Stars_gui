@@ -1,5 +1,3 @@
-from basic_information import action_ids, action_info, basic_policy, introduce
-from Shop import Shop_info
 import time
 import ui
 
@@ -32,8 +30,7 @@ def outing_combat(player):
             newaction = int(newaction)
             assert newaction in player.allactiondict.keys()
             
-            player.actiondict[z] = action_info[newaction]['name']
-            player.actionlist[z] = newaction
+            player.set_slot(z, newaction)
             ui.print('更换成功！')
             ui.print('新的出战招式为:', list(player.actiondict.values()))
             ui.input([('返回', 'ok')], '')
@@ -114,7 +111,7 @@ def GET_ACTION(name, player, needs, num, text, actions):
         if num > 0:
             player.shop_info.my_puzzle[name] -= 20
         for action in actions:
-            player.allactiondict[action] = action_info[action]['name']
+            player.unlock_action(action)
         if name == '天马':
             ui.print('你现在可以学习技能——天马回收！(天马打到防御上概率变手变成七星)')
             player.skill_info.allskill['天马回收'] = '2'

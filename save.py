@@ -1,14 +1,22 @@
 # -*- coding: utf-8 -*-
+"""存档模块（v2）
+================
+- 读：同时支持 v1（无 version 字段的旧存档）与 v2；
+- 写：一律写 v2；
+- 路径：保持与旧版一致，仍是本文件同目录的 `save_data.json`。
+- 写入采用「临时文件 + 替换」，替换前把旧文件备份为 `.bak`。
 """
-存档模块
-========
-将玩家进度保存为 JSON 文件，下次启动时读取并恢复全部进度。
-保存内容：关卡进度、金币、出战招式、已解锁招式、技能、碎片、小游戏解锁等。
-"""
+import copy
 import json
 import os
+import shutil
+from datetime import datetime
 
-# 存档文件路径（与 main.py 同目录）
+from player.state import PlayerState
+
+CURRENT_VERSION = 2
+
+# 存档文件路径（与 main.py / save.py 同目录）——保持旧版行为不变
 SAVE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'save_data.json')
 
 
@@ -18,92 +26,79 @@ def has_save():
 
 
 def save_game(player):
-    """把玩家全部进度写入存档文件。"""
+    """把玩家状态写入 v2 存档。返回是否成功。"""
     data = {
-        'fail' : player.fail,
-        'progress': player.progress,
-        'gold': player.gold,
-        'num_of_action': player.num_of_action,
-        'maindict': dict(player.maindict),
-        'actiondict': {str(k): v for k, v in player.actiondict.items()},
-        'allactiondict': {str(k): v for k, v in player.allactiondict.items()},
-        'Certificate': dict(player.Certificate),
-        'actionlist': list(player.actionlist),
-        'gamedict': dict(player.gamedict),
-        'challenge_list': list(player.challenge_list),
-        'skill_allskill': dict(player.skill_info.allskill),
-        'skill_my_skill': dict(player.skill_info.my_skill),
-        'shop_my_puzzle': dict(player.shop_info.my_puzzle),
-        'shop_puzzle_list': list(player.shop_info.puzzle_list),
-        'shop_puzzle_state': list(player.shop_info.puzzle_state),
+        'version': CURRENT_VERSION,
+        'saved_at': datetime.now().astimezone().isoformat(timespec='seconds'),
+        'player': copy.deepcopy(player.to_state()).to_dict(),
     }
     try:
-        with open(SAVE_PATH, 'w', encoding='utf-8') as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
+        _atomic_write(SAVE_PATH, data)
         return True
     except Exception:
         return False
 
 
 def load_game(player_factory):
+    """读取存档并返回玩家对象；无存档、损坏或版本过新时返回 None。
+
+    v1 存档会被迁移成 v2 结构（但文件本身要等到下一次 save_game 才会变成 v2）。
     """
-    读取存档并恢复玩家进度。
-    player_factory: 一个无参可调用，用于创建空的玩家对象（如 Player 类）。
-    若无存档或存档损坏，返回 None。
-    """
-    if not has_save():
+    raw = _read_json(SAVE_PATH)
+    if raw is None:
+        raw = _read_json(SAVE_PATH + '.bak')
+    if raw is None:
         return None
     try:
-        with open(SAVE_PATH, 'r', encoding='utf-8') as f:
-            data = json.load(f)
+        return _build_player(raw, player_factory)
     except Exception:
         return None
 
-    player = player_factory()
 
-    # 基础属性（读取失败时保留新建玩家默认值）
-    player.fail = data.get('fail', player.fail)
-    player.progress = data.get('progress', player.progress)
-    player.gold = data.get('gold', player.gold)
-    player.num_of_action = data.get('num_of_action', player.num_of_action)
-    player.maindict = data.get('maindict', player.maindict)
+def _build_player(raw, player_factory):
+    version = raw.get('version', 1)
+    if not isinstance(version, int) or version < 1:
+        version = 1
+    if version > CURRENT_VERSION:
+        return None
 
-    # 招式（JSON 键为字符串，转回 int）
-    if isinstance(data.get('actiondict'), dict):
-        player.actiondict = {int(k): v for k, v in data['actiondict'].items()}
-    if isinstance(data.get('allactiondict'), dict):
-        player.allactiondict = {int(k): v for k, v in data['allactiondict'].items()}
-
-    player.Certificate = data.get('Certificate', player.Certificate)
-
-    # 出战招式表：确保长度至少覆盖所有槽位
-    alist = data.get('actionlist', player.actionlist)
-    if isinstance(alist, list):
-        alist = list(alist)
-        if len(alist) < player.num_of_action:
-            alist = alist + [0] * (player.num_of_action - len(alist))
-        player.actionlist = alist
-
-    player.gamedict = data.get('gamedict', player.gamedict)
-
-    # 试炼解锁（旧存档按进度推断）
-    if 'challenge_list' in data:
-        player.challenge_list = list(data['challenge_list'])
+    if version == 1:
+        # 旧加载器会先构造 Player（随机刷新商店），再用存档覆盖；
+        # 存档里没有库存时保留那次刷新结果，这里保持一致。
+        needs_shop_reset = 'shop_puzzle_state' not in raw
+        state = PlayerState.from_v1(raw)
     else:
-        inferred = []
-        if data.get('progress', 1) >= 4:   # 已过第3关 -> 天马试炼
-            inferred.append('天马试炼')
-        if data.get('progress', 1) >= 7:   # 已过第6关 -> 狗爪试炼
-            inferred.append('狗爪试炼')
-        player.challenge_list = inferred
+        needs_shop_reset = False
+        state = PlayerState.from_dict(raw.get('player') or {})
 
-    # 技能
-    player.skill_info.allskill = data.get('skill_allskill', player.skill_info.allskill)
-    player.skill_info.my_skill = data.get('skill_my_skill', player.skill_info.my_skill)
-
-    # 商店 / 碎片
-    player.shop_info.my_puzzle = data.get('shop_my_puzzle', player.shop_info.my_puzzle)
-    player.shop_info.puzzle_list = data.get('shop_puzzle_list', player.shop_info.puzzle_list)
-    player.shop_info.puzzle_state = data.get('shop_puzzle_state', player.shop_info.puzzle_state)
-
+    player = player_factory(state)
+    if needs_shop_reset:
+        player.shop_info.puzzle_shop_reset()
     return player
+
+
+def _read_json(path):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def _atomic_write(path, data):
+    tmp = path + '.tmp'
+    try:
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        if os.path.exists(path):
+            try:
+                shutil.copy2(path, path + '.bak')
+            except OSError:
+                pass
+        os.replace(tmp, path)
+    except OSError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise

@@ -3,100 +3,25 @@ import time
 import save
 from agent import agent_with_fixed_policy
 from utils import try_with_agent
-from basic_information import action_ids, action_info, basic_policy, introduce
+from basic_information import basic_policy, introduce
 from mainline import mainline
 from Smallgame import smallgame
-from Shop import shop, Shop_info
+from Shop import shop
 from Outing_combat import outing_combat
 from Challenge import challenge
-from Skill import skill, Skill_info
+from Skill import skill
 import ui
+from player.model import Player
+
+Player.reporter = ui.status
+
 from ui import GameWindow
 from PyQt5.QtWidgets import QApplication
 from game.Bandit import magicdragon
 
-    
 
-class _StatusPlayer:
-    """玩家基类：金币 / 关卡进度变化时自动刷新界面状态栏（实时显示）。"""
-    _gold = 0
-    _progress = 1
-    _fail = 0 #死亡次数
+# 玩家模型见 player/model.py：PlayerState（纯数据）+ Player（兼容门面）
 
-    @property
-    def gold(self):
-        return self._gold
-
-    @gold.setter
-    def gold(self, value):
-        self._gold = value
-        self._refresh_status()
-
-    @property
-    def progress(self):
-        return self._progress
-
-    @progress.setter
-    def progress(self, value):
-        self._progress = value
-        self._refresh_status()
-
-    @property
-    def fail(self):
-        return self._fail
-
-    @fail.setter
-    def fail(self, value):
-        self._fail = value
-        self._refresh_status()
-
-    def _refresh_status(self):
-        ui.status(f'金币: {self._gold}   \t关卡进度: 第{self._progress}关   \t失败次数: {self._fail}')
-
-
-class Player(_StatusPlayer):
-    def __init__(self):
-        self.maindict =  {'主线': '1', '图鉴' : '2', '出战招式': '3'}
-        self._progress = 1 #关卡进度
-        self._gold = 0
-        self._fail = 0 #死亡次数
-        #============================================================================
-        self.num_of_action = 7
-        self.actiondict = {0 : '七星', 1 : '小防', 2 : '光波',3 : '六线', 4 : '点金手', 5 : '踏'} #出战招式
-        self.allactiondict = {0 : '七星', 1 : '小防', 2 : '光波',3 : '六线', 4 : '点金手', 5 :'踏'} #已解锁的所有招式
-        self.Certificate = {}
-        self.actionlist = [0,1,2,3,4,5] + [0] * 30 #出战招式
-        #============================================================================
-        self.skill_info = Skill_info()
-        self.shop_info = Shop_info()
-        self.gamedict = {}
-        self.challenge_list = []
-
-class test_Player(_StatusPlayer):
-    def __init__(self):
-        self.maindict =  {'主线': '1', '图鉴' : '2', '出战招式': '3', '商店' : '4', '小游戏' : '5', '技能' : '6', '试炼' : '7', '神龙转盘' : '8'}
-        self._progress = 16 #关卡进度
-        self._fail = 0 #死亡次数
-        self.num_of_action = 7
-        self.actiondict = {0 : '七星', 1 : '小防', 2 : '光波',3 : '六线', 4 : '点金手', 5 : '踏'} #出战招式
-        self.allactiondict = {0 : '七星', 1 : '小防', 2 : '光波',3 : '六线', 4 : '点金手', 5 :'踏', 13 :'剁', -1 : '诛神·创世之力'} #已解锁的所有招式
-        
-        self.actionlist = [0,1,2,3,4,5] + [0] * 30 #出战招式
-        self._gold = 99999
-        self.gamedict = {'冰湖迷宫' : '1', '月球降落者' : '2'}
-        
-        #================================================================================
-        self.shop_info = Shop_info()
-        self.shop_info.my_puzzle['天马'] = 100
-        self.shop_info.my_puzzle['狗爪'] = 100
-        self.shop_info.puzzle_list = ['天马', '狗爪', '魔火', '剁']
-        self.shop_info.puzzle_shop_reset()
-        self.Certificate = {'天马凭证': True, '狗爪凭证1': True, '狗爪凭证2': True, '神龙令' : 10}
-        #================================================================================
-        self.skill_info = Skill_info()
-        self.skill_info.allskill = {'忍耐' : '1', '天马回收' : '2'}
-        self.challenge_list = ['天马试炼', '狗爪试炼', '魔火试炼', '剁试炼']
-        self.skill_info.my_skill['旌旗'] = {'prob' : 0.1, 'level' : 1, 'maxlevel' : 3}
 
 # 当前进行中的玩家（用于窗口关闭时自动存档）
 _current_player = None
@@ -176,7 +101,9 @@ def main():
 
 def test():
     #主循环（调试用）
-    P1 = test_Player()
+    from tests.support import make_test_player
+
+    P1 = make_test_player()
     while True:
         ui.cls()
         ui.header('主界面 (测试)')
