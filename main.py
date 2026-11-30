@@ -3,7 +3,8 @@ import time
 import save
 from agent import agent_with_fixed_policy
 from utils import try_with_agent
-from basic_information import basic_policy, introduce
+from basic_information import basic_policy
+from codex import introduce
 from mainline import mainline
 from Smallgame import smallgame
 from Shop import shop
