@@ -35,7 +35,7 @@ def test_move_coverage():
         assert lines, f'招式 {action_id} 没有内容'
         assert lines[0].startswith('名称：')
         assert any(line.startswith('类型：') for line in lines)
-        assert any(line.startswith('耗气：') for line in lines)
+        assert any(line.startswith(('耗气：', '加气：')) for line in lines)
         assert all(isinstance(line, str) for line in lines)
 
     # 调试招式「诛神」不出现在图鉴里，也不出现在克制列表里

@@ -1,5 +1,4 @@
 import numpy as np
-import time
 import ui
 
 def add(d, x, num = 1):
@@ -77,7 +76,7 @@ def magicdragon(player):
     while True:
         ui.cls()
         ui.header('神龙转盘')
-        ui.print('消耗一个神龙令概率获得金币，青龙赤龙碎片或青龙赤龙鳞片')
+        ui.print('消耗一个神龙令，概率获得金币、青龙/赤龙碎片、鳞片或金龙秘籍')
         ui.print(f"你拥有的神龙令数量：{player.Certificate.get('神龙令', 0)}")
         choices = [('返回主界面', 'Q'), ('抽奖', '1')]
         x = ui.input(choices, prompt='请选择')
@@ -135,8 +134,23 @@ def Lottery_draw(player):
         else:
             ui.print('已获得赤龙鳞片, 转化为100金币')
             player.gold += 100
+
+    elif P > 0.9 and P <= 0.91:
+        ui.print('恭喜你获得金龙秘籍（解锁隐藏技能金龙）')
+        first_time = not player.Certificate.get('金龙秘籍', False)
+        player.Certificate['金龙秘籍'] = True
+        # 修复前拿到的秘籍只记了凭证、没有解锁招式，这里一并补上
+        if 28 not in player.allactiondict:
+            player.unlock_action(28)
+            ui.print('已解锁「金龙」，可在「出战招式」中装配')
+        if not first_time:
+            ui.print('已获得金龙秘籍, 转化为666金币')
+            player.gold += 666
+        
+
     else:
         ui.print('很遗憾，你什么都没有获得')
+
 
     if np.random.rand() < 0.15:
         ui.print('恭喜获得再来一次，神龙令+1')
