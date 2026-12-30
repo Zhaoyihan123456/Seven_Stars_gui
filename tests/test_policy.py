@@ -142,8 +142,9 @@ def test_normal_distribution_includes_energy():
         np.random.seed(seed)
         action, _ = policy.policy6(0, 2, 0, 0, {}, {}, loadout)
         counts[action] += 1
-    assert 0 < counts[0] < 100
+    assert 0 < counts[0] < 200
     assert counts[1] > 0 and counts[17] > 0
+    assert 650 < counts[17] < 760  # 温度调整后三角约 70%
 
     # 玩家本回合直接攻击能击败七星时，七星仍会被即时失败保护排除。
     counts = Counter()
