@@ -7,8 +7,8 @@
 3. 非立即胜负时按概率 P 读招：知道玩家本回合的招式就按真实结果评估，
    否则按玩家已装备且当前可支付的招式做期望评估；
 4. 随机前移除被其他招式全面压制的动作（例如安全时羊角优于小防）；
-5. 非读招时，再以很低概率从“未被支配但不在正常候选窗口”的招式中探索一次；
-6. 剩余情况只在得分接近的招式中按概率抽取。
+5. 其余未被支配的招式进入同一个 softmax 分布；气/印记与终局分数按同一
+   量级评估，因此有风险但能加气的七星仍会以低概率正常出现。
 """
 from __future__ import annotations
 
@@ -51,19 +51,16 @@ TIER_SAFE = 1
 TIER_RISKY = 0
 
 # 站位评分：自己气越多越好，对手气越少越好；印记作为未来招式的潜在价值。
-WIN_SCORE = 1000.0
-LOSS_SCORE = -1000.0
+# 终局胜负仍按重要结果计分，但与气/印记保持同一量级，避免低风险招被直接排除；
+# 当前回合的立即胜负仍由单独的分层逻辑处理。
+WIN_SCORE = 6.5
+LOSS_SCORE = -6.5
 OWN_QI_WEIGHT = 1.5
 ENEMY_QI_WEIGHT = 1.0
 OWN_SIGNAL_WEIGHT = 0.08
 ENEMY_SIGNAL_WEIGHT = 0.04
 
-# 得分差超过窗口的招式不再参与随机；窗口内的招式用 softmax 取样。
-SCORE_WINDOW = 1.0
 SOFTMAX_TEMPERATURE = 0.5
-# 非读招时，以很低概率从“未被支配但不在正常候选窗口”的招式中抽一个，
-# 避免 AI 因为过度求稳而永远只有固定几种出招。
-EXPLORATION_RATE = 0.05
 
 
 @dataclass(frozen=True)
@@ -258,54 +255,35 @@ def _prune_dominated(pool):
     return kept or pool
 
 
-def _top_pool(ranking):
-    top_tier = ranking[0].tier
-    pool = [item for item in ranking if item.tier == top_tier]
-    return top_tier, _prune_dominated(pool)
+def _winning_actions(ranking):
+    return [item.action for item in ranking if item.tier == TIER_WIN]
 
 
 def _best_action(ranking):
-    _, pool = _top_pool(ranking)
-    return pool[0].action
+    """返回预判方案中的最高分动作（用于变手提示的“原本出招”）。"""
+    wins = _winning_actions(ranking)
+    if wins:
+        return wins[0]
+    pool = _prune_dominated(ranking)
+    return max(pool, key=lambda item: (item.score, -item.action)).action
 
 
-def _selection_pool(ranking):
-    top_tier, pool = _top_pool(ranking)
-    if top_tier == TIER_WIN:
-        return top_tier, pool
+def _choose_action(ranking):
+    """从全部非支配动作中按 softmax 抽取。"""
+    wins = _winning_actions(ranking)
+    if wins:
+        return int(np.random.choice(wins))
 
-    best = pool[0].score
-    pool = [item for item in pool if item.score >= best - SCORE_WINDOW]
-    return top_tier, pool
-
-
-def _choose_from_ranking(ranking):
-    top_tier, pool = _selection_pool(ranking)
-    if top_tier == TIER_WIN:
-        return int(np.random.choice([item.action for item in pool]))
-
+    pool = _prune_dominated(ranking)
+    pool.sort(key=lambda item: (-item.score, item.action))
     if len(pool) == 1:
         return pool[0].action
 
-    scores = np.array([item.score for item in pool], dtype=float)
     best = pool[0].score
+    scores = np.array([item.score for item in pool], dtype=float)
     weights = np.exp((scores - best) / SOFTMAX_TEMPERATURE)
     weights /= weights.sum()
     return int(np.random.choice([item.action for item in pool], p=weights))
-
-
-def _choose_prediction(ranking):
-    """非读招决策；偶尔从非支配但正常窗口外的招式中随机一次。"""
-    top_tier, pool = _selection_pool(ranking)
-    if top_tier != TIER_WIN:
-        normal_actions = {item.action for item in pool}
-        dark_horses = [
-            item for item in _prune_dominated(ranking)
-            if item.action not in normal_actions
-        ]
-        if dark_horses and np.random.random() < EXPLORATION_RATE:
-            return int(np.random.choice([item.action for item in dark_horses]))
-    return _choose_from_ranking(ranking)
 
 
 def _change_text(base_action, action):
@@ -358,12 +336,12 @@ def _decide(actions, context):
             ranking = [
                 item for item in current if item.action in allowed
             ]
-            action = _choose_from_ranking(ranking)
+            action = _choose_action(ranking)
         else:
             ranking = _rank_actions(
                 allowed, context, prediction_actions, read_mode=False,
             )
-            action = _choose_prediction(ranking)
+            action = _choose_action(ranking)
 
     # 只有真正读招且动作与预判方案不同时才播报“变手”。
     text = None

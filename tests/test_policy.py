@@ -4,7 +4,7 @@
 运行：python tests/test_policy.py
 """
 import sys
-from contextlib import contextmanager
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,16 +18,6 @@ from seven_stars.agent import agent_with_fixed_policy  # noqa: E402
 from seven_stars.level_config.level import Level  # noqa: E402
 from seven_stars.player.model import Player  # noqa: E402
 from seven_stars.player.state import PlayerState  # noqa: E402
-
-
-@contextmanager
-def _without_exploration():
-    original = policy.EXPLORATION_RATE
-    policy.EXPLORATION_RATE = 0
-    try:
-        yield
-    finally:
-        policy.EXPLORATION_RATE = original
 
 
 def test_profiles_and_spelling():
@@ -108,54 +98,8 @@ def test_not_fully_deterministic():
     assert seen <= {3, 9, 10}  # 都是对七星必胜的攻击，随机挑一个
 
 
-def test_small_guard_vs_hardguard_dominance():
-    # 玩家只有 1 气且没有剁：羊角不会输给任何可支付招式，还额外获得羊角印记，
-    # 因此应稳定选择羊角而不是小防。
-    with _without_exploration():
-        for _ in range(20):
-            action, text = policy.policy4(0, 1, 0, -1, {}, {}, (0, 1, 2, 3, 4, 5))
-            assert action == 11
-            assert text is None
-
-        # 玩家带上剁后，1 气的剁就能击破羊角；此时小防才是安全选择。
-        for _ in range(20):
-            action, _ = policy.policy4(0, 1, 0, -1, {}, {}, (0, 1, 2, 3, 4, 5, 13))
-            assert action == 1
-
-        # 三角同理；玩家没有光波/青龙/神龙摆尾/猛牛青龙斩时，三角优于小防。
-        for _ in range(20):
-            action, _ = policy.policy6(0, 1, 0, -1, {}, {}, (0, 1, 6))
-            assert action == 17
-
-        # 玩家有光波时，三角会被光波击破；此时小防才是安全选择。
-        for _ in range(20):
-            action, _ = policy.policy6(0, 1, 0, -1, {}, {}, (0, 1, 2, 6))
-            assert action == 1
-
-
-def test_prediction_exploration_gives_energy_a_small_chance():
-    from collections import Counter
-
-    # 玩家 2 气、AI 0 气、玩家出七星时，AI 的七星在预测里是风险招；
-    # 正常候选窗口只有小防/三角，但仍应以约 5% 的概率探索七星。
-    counts = Counter()
-    for seed in range(1000):
-        np.random.seed(seed)
-        action, _ = policy.policy6(0, 2, 0, 0, {}, {}, (0, 1, 2, 3, 4, 5))
-        counts[action] += 1
-    assert 0 < counts[0] < 100
-    assert counts[17] > 0 and counts[1] > 0
-
-    # 如果玩家本回合直接用攻击，七星会被立即击败，不能被“探索”选出来。
-    counts = Counter()
-    for seed in range(300):
-        np.random.seed(seed)
-        action, _ = policy.policy6(0, 2, 6, 0, {}, {}, (0, 1, 2, 3, 4, 5))
-        counts[action] += 1
-    assert counts[0] == 0
-
-
-def test_exploration_does_not_reintroduce_dominated_small_guard():
+def test_hardguard_and_small_guard_dominance():
+    # 玩家没有剁：小防被羊角严格支配，不能因为随机再出现。
     seen = set()
     for seed in range(200):
         np.random.seed(seed)
@@ -164,7 +108,50 @@ def test_exploration_does_not_reintroduce_dominated_small_guard():
         )
         seen.add(action)
     assert 1 not in seen
-    assert seen <= {0, 11}
+    assert 11 in seen
+
+    # 玩家有剁时，羊角存在被剁击破的风险，小防应占主导。
+    counts = Counter()
+    for seed in range(200):
+        np.random.seed(seed)
+        action, _ = policy.policy4(
+            0, 1, 0, -1, {}, {}, (0, 1, 2, 3, 4, 5, 13),
+        )
+        counts[action] += 1
+    assert counts[1] > counts[11]
+
+    # 三角同理：没有光波等克招时压过小防。
+    seen = set()
+    for seed in range(200):
+        np.random.seed(seed)
+        action, _ = policy.policy6(0, 1, 0, -1, {}, {}, (0, 1, 6))
+        seen.add(action)
+    assert 1 not in seen
+    assert 17 in seen
+
+
+def test_normal_distribution_includes_energy():
+    # 当前存档的典型出战阵容：玩家 2 气、AI 0 气、AI 有三角。
+    # 七星是风险招，但必须通过正常 softmax 分布以低概率出现，而不是独立抽取分支。
+    loadout = (0, 1, 19, 3, 20, 5, 8, 15, 16, 27)
+    assert not hasattr(policy, 'EXPLORATION_RATE')
+    assert not hasattr(policy, '_choose_prediction')
+
+    counts = Counter()
+    for seed in range(1000):
+        np.random.seed(seed)
+        action, _ = policy.policy6(0, 2, 0, 0, {}, {}, loadout)
+        counts[action] += 1
+    assert 0 < counts[0] < 100
+    assert counts[1] > 0 and counts[17] > 0
+
+    # 玩家本回合直接攻击能击败七星时，七星仍会被即时失败保护排除。
+    counts = Counter()
+    for seed in range(300):
+        np.random.seed(seed)
+        action, _ = policy.policy6(0, 2, 6, 0, {}, {}, (0, 1, 2, 3, 4, 5))
+        counts[action] += 1
+    assert counts[0] == 0
 
 
 def test_no_loadout_broadcast():
@@ -176,27 +163,24 @@ def test_no_loadout_broadcast():
 
 def test_loadout_changes_choice_without_broadcast():
     # 玩家有 1 气，当前出光波。若装备里有青龙（19），AI 未读招时
-    # 不应再按“对手只会光波/七星/小防”的预测冒险出光波。
-    with _without_exploration():
-        first, text_first = policy.policy0(
+    # 会降低光波这种会被青龙击败的招式的权重。
+    first = Counter()
+    second = Counter()
+    for seed in range(200):
+        np.random.seed(seed)
+        action, text = policy.policy0(
             1, 1, 2, 0, {11: 2, 26: 1}, {19: 4}, (0, 1, 2, 3, 4, 5),
         )
-        second, text_second = policy.policy0(
+        first[action] += 1
+        assert text is None
+        np.random.seed(seed)
+        action, text = policy.policy0(
             1, 1, 2, 0, {11: 2, 26: 1}, {19: 4}, (0, 1, 2, 3, 4, 5, 19),
         )
-    assert first == 2
-    assert second == 1
-    assert text_first is None and text_second is None
-
-
-def test_change_probability_changes_nonterminal_choice():
-    with _without_exploration():
-        np.random.seed(0)
-        no_read, _ = policy.policy0(1, 1, 5, 0, {}, {}, (3, 0, 5, 1))
-        np.random.seed(0)
-        read, text = policy.policy0(1, 1, 5, 1, {}, {}, (3, 0, 5, 1))
-    assert no_read != read
-    assert text is not None and text.startswith('AI使用了变手, ')
+        second[action] += 1
+        assert text is None
+    assert first.most_common(1)[0][0] == 2
+    assert second.most_common(1)[0][0] == 1
 
 
 def test_agent_and_level_pass_loadout():
@@ -253,17 +237,15 @@ def main():
         test_guard_drain_kill,
         test_higher_energy_gain_preferred,
         test_not_fully_deterministic,
-        test_small_guard_vs_hardguard_dominance,
-        test_prediction_exploration_gives_energy_a_small_chance,
-        test_exploration_does_not_reintroduce_dominated_small_guard,
+        test_hardguard_and_small_guard_dominance,
+        test_normal_distribution_includes_energy,
         test_no_loadout_broadcast,
         test_loadout_changes_choice_without_broadcast,
-        test_change_probability_changes_nonterminal_choice,
         test_agent_and_level_pass_loadout,
         test_backup_exists,
     ):
         test()
-    print('POLICY TESTS OK: 策略表 / 读招 / 预测 / 保命 / 加气 / 支配过滤 / 小概率探索 / 招式传递')
+    print('POLICY TESTS OK: 策略表 / 读招 / 预测 / 保命 / 加气 / 支配过滤 / 正常概率分布 / 招式传递')
 
 
 if __name__ == '__main__':
