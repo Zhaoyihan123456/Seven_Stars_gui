@@ -101,6 +101,7 @@ def main():
         ui.header('主界面')
         ui.status(f'金币: {P1.gold}    关卡进度: 第{P1.progress}关')
         choices = [(k, v) for k, v in P1.maindict.items()] + [('退出游戏并存档', 'Q')]
+        ui.print('开始你的冒险吧！')
         x = ui.input(choices, prompt='选择功能')
         if x == 'Q':
             save.save_game(P1)
