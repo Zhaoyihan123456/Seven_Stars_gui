@@ -1,5 +1,5 @@
 import numpy as np
-import ui
+from seven_stars import ui
 
 def add(d, x, num = 1):
     if x in d:

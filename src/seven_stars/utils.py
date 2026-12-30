@@ -1,4 +1,4 @@
-from basic_information import action_info, action_ids
+from seven_stars.basic_information import action_info, action_ids
 
 def add(d, x, num = 1):
     if x in d:

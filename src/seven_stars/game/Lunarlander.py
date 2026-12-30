@@ -1,7 +1,7 @@
 import gymnasium as gym
 import pygame
 import numpy as np
-import ui
+from seven_stars import ui
 
 def run_game(Fps = 35):
     # 初始化环境

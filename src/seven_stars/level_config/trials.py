@@ -4,10 +4,10 @@
 结构与主线关卡一致：回合列表 + 首通奖励 + 重复通关奖励，由 `run_spec` 执行。
 区别只在首通判定：试炼看"是否已持有对应凭证"，不看主线进度。
 """
-from agent import agent_with_fixed_policy
-import policy
+from seven_stars.agent import agent_with_fixed_policy
+from seven_stars import policy
 
-from level_config.spec import (
+from seven_stars.level_config.spec import (
     Round, LevelSpec, Reward, Say, Gold, Pass, Shards, first_clear_without, Tokens
 )
 

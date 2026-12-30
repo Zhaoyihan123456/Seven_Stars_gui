@@ -29,11 +29,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / 'tests' / 'snapshots' / 'levels.json'
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 
 import numpy as np
 
-import ui
+from seven_stars import ui
 
 LOG = []
 
@@ -49,13 +49,13 @@ ui.input_text = lambda prompt='': (LOG.append(['input_text', repr(prompt)]), '40
 
 time.sleep = lambda seconds: None
 
-from game import frozen, Lunarlander
+from seven_stars.game import frozen, Lunarlander
 
 frozen.run_frozen_game = lambda *a, **k: True
 Lunarlander.run_game = lambda *a, **k: True
 
-import level_config.level as level_mod
-from main import Player
+from seven_stars.level_config import level as level_mod
+from seven_stars.main import Player
 
 FIGHT_RESULTS = []
 
@@ -136,11 +136,11 @@ def _prepare_trial(name):
 
 
 def collect():
-    from level_config.chapter1 import LEVELS as CHAPTER1
-    from level_config.chapter2 import LEVELS as CHAPTER2
-    from level_config.level import run_spec
-    from level_config.trials import TRIALS
-    from Challenge import play_trial
+    from seven_stars.level_config.chapter1 import LEVELS as CHAPTER1
+    from seven_stars.level_config.chapter2 import LEVELS as CHAPTER2
+    from seven_stars.level_config.level import run_spec
+    from seven_stars.level_config.trials import TRIALS
+    from seven_stars.Challenge import play_trial
 
     levels = {**CHAPTER1, **CHAPTER2}
     records = []

@@ -4,7 +4,7 @@
 
 ## 游戏内容
 
-- 数据驱动的关卡与战斗试炼（`level_config/`）
+- 数据驱动的关卡与战斗试炼（`src/seven_stars/level_config/`）
 - 招式图鉴、技能图鉴、敌方能力图鉴
 - 商店：购买/出售招式碎片、刷新商店、神龙转盘
 - 技能学习与升级
@@ -22,6 +22,15 @@ conda create -n seven_star python=3.11
 conda activate seven_star
 pip install -r requirements.txt
 python main.py
+```
+
+也可以安装成包后从任意目录启动：
+
+```powershell
+pip install -e .
+seven-stars
+# 或
+python -m seven_stars
 ```
 
 调试入口：
@@ -60,19 +69,27 @@ python tools/level_snapshot.py
 ## 目录结构
 
 ```text
-main.py                 游戏入口与主界面
-ui.py                   PyQt5 界面桥、主题与战斗双栏
-Env.py                  战斗结算环境
-basic_information.py    招式数据与基础策略
-policy.py               AI 策略 policy0–policy8
-level_config/           主线关卡、试炼与关卡数据结构
-player/                 玩家状态、兼容门面、存档
-codex.py                图鉴文本
-Shop.py                 商店
-Outing_combat.py        出战招式与合成
-Skill.py                技能学习/升级
-game/                   试炼战斗、小游戏与神龙转盘
+main.py                 根入口（把 src 加入路径后启动游戏）
+main.spec               PyInstaller 打包配置
+pyproject.toml          包信息与 seven-stars 命令入口
+requirements.txt        运行依赖
+src/seven_stars/        游戏源码包
+  main.py               游戏主流程与入口
+  ui.py                 PyQt5 界面桥、主题与战斗双栏
+  Env.py                战斗结算环境
+  basic_information.py  招式数据与基础策略
+  policy.py             AI 策略
+  level_config/         主线关卡、试炼与关卡数据结构
+  player/               玩家状态、兼容门面、存档
+  codex.py              图鉴文本
+  Shop.py               商店
+  Outing_combat.py      出战招式与合成
+  Skill.py              技能学习/升级
+  game/                 试炼战斗、小游戏与神龙转盘
+notebooks/              分析/试验用 notebook
 tools/                  关卡快照等开发工具
 tests/                  回归脚本
 docs/                   开发文档
 ```
+
+源码包内使用绝对包导入（如 `from seven_stars import ui`），`main.py` 和测试脚本会自动把 `src/` 加入 `sys.path`。

@@ -11,6 +11,7 @@ from pathlib import Path
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 
 from PyQt5.QtCore import qInstallMessageHandler  # noqa: E402
 from PyQt5.QtWidgets import QApplication  # noqa: E402
@@ -18,12 +19,12 @@ from PyQt5.QtWidgets import QApplication  # noqa: E402
 # 离屏渲染没有字体目录时 Qt 会反复警告，这里静默掉
 qInstallMessageHandler(lambda *args: None)
 
-import ui  # noqa: E402
-from Env import Seven_Stars_Env  # noqa: E402
-from level_config.level import Level  # noqa: E402
-from player.model import Player  # noqa: E402
-from player.state import PlayerState  # noqa: E402
-from ui import GameWindow, STYLE_TEMPLATE, THEMES, resolve_theme  # noqa: E402
+from seven_stars import ui  # noqa: E402
+from seven_stars.Env import Seven_Stars_Env  # noqa: E402
+from seven_stars.level_config.level import Level  # noqa: E402
+from seven_stars.player.model import Player  # noqa: E402
+from seven_stars.player.state import PlayerState  # noqa: E402
+from seven_stars.ui import GameWindow, STYLE_TEMPLATE, THEMES, resolve_theme  # noqa: E402
 
 
 def test_theme_mapping():
@@ -141,7 +142,7 @@ def test_battle_panel_and_theme(app):
 
 
 def test_tutorial_uses_standard_battle(app):
-    import main
+    from seven_stars import main
 
     logs = []
     original_print = ui.print

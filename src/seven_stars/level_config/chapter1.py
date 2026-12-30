@@ -5,13 +5,13 @@
 执行逻辑见 `level_config/level.py` 的 `run_spec`，数据结构见 `spec.py`。
 新增关卡只需要往 `LEVELS` 里加一条。
 """
-from agent import agent_with_fixed_policy
-import policy
-from game import frozen, Lunarlander
-import ui
-import Display_story
+from seven_stars.agent import agent_with_fixed_policy
+from seven_stars import policy
+from seven_stars.game import frozen, Lunarlander
+from seven_stars import ui
+from seven_stars import Display_story
 
-from level_config.spec import (
+from seven_stars.level_config.spec import (
     Round, LevelSpec, Reward, Say, Gold, Advance, UnlockMenu, UnlockPuzzle,
     UnlockChallenge, UnlockGame, Pass, Wait, Confirm, Run, Chance,
 )

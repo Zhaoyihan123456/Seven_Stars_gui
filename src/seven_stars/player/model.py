@@ -11,8 +11,8 @@ from typing import Callable, Optional
 
 import numpy as np
 
-from basic_information import action_ids, action_info
-from player.state import MAX_SLOTS, PlayerState, split_certificates
+from seven_stars.basic_information import action_ids, action_info
+from seven_stars.player.state import MAX_SLOTS, PlayerState, split_certificates
 
 # 旧版 actionlist 固定长度（[0..5] + 30 个 0），保留这个视图供兼容读取。
 LEGACY_ACTIONLIST_LEN = 36
@@ -92,7 +92,7 @@ class ShopView:
 
     def puzzle_shop_reset(self):
         # 延迟导入：避免 player.model 在加载期就依赖 Shop（进而依赖 ui/Qt）。
-        from Shop import PRICE, P
+        from seven_stars.Shop import PRICE, P
 
         self._shop.stock = []
         stock_id = 0

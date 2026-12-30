@@ -8,9 +8,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 
-from basic_information import action_ids
-from codex import (
+from seven_stars.basic_information import action_ids
+from seven_stars.codex import (
     ENEMY_ABILITIES,
     GROUP_STORIES,
     MOVE_GROUPS,
@@ -79,7 +80,7 @@ def test_enemy_entries():
 
 
 def test_ui_navigation():
-    import ui
+    from seven_stars import ui
 
     logs = []
     ui.cls = lambda: None

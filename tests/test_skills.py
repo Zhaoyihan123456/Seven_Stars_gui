@@ -8,15 +8,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 
-import ui
+from seven_stars import ui
 
 ui.print = lambda *args, **kwargs: None
 ui.cls = lambda: None
 ui.header = lambda title: None
 ui.input = lambda *args, **kwargs: 'ok'
 
-from Skill import (  # noqa: E402
+from seven_stars.Skill import (  # noqa: E402
     SKILL,
     improve_price,
     improve_skill,
@@ -27,10 +28,10 @@ from Skill import (  # noqa: E402
     success_improve4,
     sync_skill_unlocks,
 )
-from Env import Seven_Stars_Env  # noqa: E402
-from level_config.level import Level, add_shield_choice, dragon_break_chance  # noqa: E402
-from player.model import Player  # noqa: E402
-from player.state import PlayerState  # noqa: E402
+from seven_stars.Env import Seven_Stars_Env  # noqa: E402
+from seven_stars.level_config.level import Level, add_shield_choice, dragon_break_chance  # noqa: E402
+from seven_stars.player.model import Player  # noqa: E402
+from seven_stars.player.state import PlayerState  # noqa: E402
 
 
 def test_unlock_by_progress():
@@ -88,7 +89,7 @@ def test_break_chance():
 
 
 def test_level15_unlocks_skill():
-    from level_config.chapter2 import LEVELS
+    from seven_stars.level_config.chapter2 import LEVELS
 
     player = Player(PlayerState())
     player.progress = 15

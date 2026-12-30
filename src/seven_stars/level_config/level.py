@@ -1,10 +1,10 @@
-from Env import Seven_Stars_Env
-from basic_information import action_info, action_ids
+from seven_stars.Env import Seven_Stars_Env
+from seven_stars.basic_information import action_info, action_ids
 from html import escape
 import time
 import numpy as np
-import ui
-from utils import add
+from seven_stars import ui
+from seven_stars.utils import add
 
 
 BATTLE_GOLD = '#a36a00'

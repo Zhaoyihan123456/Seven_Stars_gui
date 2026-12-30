@@ -9,8 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 
-import ui
+from seven_stars import ui
 
 logs = []
 ui.print = lambda *args, **kwargs: logs.append(' '.join(str(a) for a in args))
@@ -19,9 +20,9 @@ ui.header = lambda title: None
 ui.status = lambda text: None
 time.sleep = lambda seconds: None
 
-from Outing_combat import outing_combat  # noqa: E402
-from player.model import Player  # noqa: E402
-from player.state import PlayerState  # noqa: E402
+from seven_stars.Outing_combat import outing_combat  # noqa: E402
+from seven_stars.player.model import Player  # noqa: E402
+from seven_stars.player.state import PlayerState  # noqa: E402
 
 script = ['1', 0, 6, 'ok', '4']
 ui.input = lambda choices, prompt='': script.pop(0) if script else '4'

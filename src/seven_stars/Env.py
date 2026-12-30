@@ -1,5 +1,5 @@
-from basic_information import action_info
-from utils import add
+from seven_stars.basic_information import action_info
+from seven_stars.utils import add
 
 
 

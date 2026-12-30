@@ -9,8 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 
-import ui
+from seven_stars import ui
 
 logs = []
 ui.print = lambda *args, **kwargs: logs.append(' '.join(str(a) for a in args))
@@ -19,9 +20,9 @@ ui.header = lambda title: None
 ui.status = lambda text: None
 time.sleep = lambda seconds: None
 
-from Shop import sell_shards, shard_sell_price, shop  # noqa: E402
-from player.model import Player  # noqa: E402
-from player.state import PlayerState  # noqa: E402
+from seven_stars.Shop import sell_shards, shard_sell_price, shop  # noqa: E402
+from seven_stars.player.model import Player  # noqa: E402
+from seven_stars.player.state import PlayerState  # noqa: E402
 
 
 def test_sell_price():

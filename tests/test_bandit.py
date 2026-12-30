@@ -8,14 +8,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 
 import numpy as np
 
-import game.Bandit as bandit
-import ui
-from game.Bandit import Lottery_draw, magicdragon
-from player.model import Player
-from player.state import PlayerState
+from seven_stars.game import Bandit as bandit
+from seven_stars import ui
+from seven_stars.game.Bandit import Lottery_draw, magicdragon
+from seven_stars.player.model import Player
+from seven_stars.player.state import PlayerState
 
 ui.print = lambda *args, **kwargs: None
 ui.cls = lambda: None

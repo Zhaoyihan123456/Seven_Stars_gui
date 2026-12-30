@@ -3,7 +3,7 @@
 ================
 - 读：同时支持 v1（无 version 字段的旧存档）与 v2；
 - 写：一律写 v2；
-- 路径：保持与旧版一致，仍是本文件同目录的 `save_data.json`。
+- 路径：仍放在项目根目录的 `save_data.json`（源码移入 `src/seven_stars/` 后向上定位）。
 - 写入采用「临时文件 + 替换」，替换前把旧文件备份为 `.bak`。
 """
 import copy
@@ -12,12 +12,15 @@ import os
 import shutil
 from datetime import datetime
 
-from player.state import PlayerState
+from seven_stars.player.state import PlayerState
 
 CURRENT_VERSION = 2
 
-# 存档文件路径（与 main.py / save.py 同目录）——保持旧版行为不变
-SAVE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'save_data.json')
+# 存档文件路径：固定为项目根目录（src/seven_stars/save.py -> 上三级）
+SAVE_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    'save_data.json',
+)
 
 
 def has_save():

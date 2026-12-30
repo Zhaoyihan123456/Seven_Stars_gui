@@ -1,7 +1,7 @@
 import time
-import codex
-from basic_information import action_info
-import ui
+from seven_stars import codex
+from seven_stars.basic_information import action_info
+from seven_stars import ui
 
 
 def show_my_actions(player):

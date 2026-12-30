@@ -1,7 +1,7 @@
 import gymnasium as gym
 import pygame
 from gymnasium.envs.toy_text.frozen_lake import generate_random_map
-import ui
+from seven_stars import ui
 
 # === 游戏配置 ===
 USE_SLIPPERY = True

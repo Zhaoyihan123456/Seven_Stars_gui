@@ -17,12 +17,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 
 import numpy as np
 
-import save
-from basic_information import action_ids
-from main import Player
+from seven_stars import save
+from seven_stars.basic_information import action_ids
+from seven_stars.main import Player
 from tests.support import make_test_player
 
 VALID_ACTIONS = set(action_ids.values())

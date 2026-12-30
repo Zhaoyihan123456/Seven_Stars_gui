@@ -1,5 +1,5 @@
 import numpy as np
-from basic_information import action_ids, action_info, basic_policy
+from seven_stars.basic_information import action_ids, action_info, basic_policy
 
 
 def change(a, a2, s1, s2, f2, maxxiqi, maxaction, maxharm):

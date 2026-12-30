@@ -4,14 +4,14 @@
 第 17–20 关尚未实现，故不放进 `LEVELS`：`mainline` 取不到时会直接返回，
 表现与改造前的空函数一致。
 """
-from agent import agent_with_fixed_policy
-import policy
+from seven_stars.agent import agent_with_fixed_policy
+from seven_stars import policy
 
-from level_config.spec import (
+from seven_stars.level_config.spec import (
     Round, LevelSpec, Reward, Say, Gold, Advance, UnlockMenu, UnlockPuzzle,
     UnlockSkill, Tokens, Chance,  UnlockChallenge, UnlockGame, Pass, Wait, Confirm, Run
 )
-import Display_story
+from seven_stars import Display_story
 
 
 def _ai(policy_fn):

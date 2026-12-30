@@ -1,6 +1,6 @@
 import time
-from Shop import shopping
-import ui
+from seven_stars.Shop import shopping
+from seven_stars import ui
 
 
 def sync_skill_unlocks(player):

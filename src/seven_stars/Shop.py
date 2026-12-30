@@ -1,7 +1,7 @@
-from game.Bandit import run_Bandit
+from seven_stars.game.Bandit import run_Bandit
 import numpy as np
 import time
-import ui
+from seven_stars import ui
 
 
 PRICE = {

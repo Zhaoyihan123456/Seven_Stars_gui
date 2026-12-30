@@ -22,8 +22,8 @@ import time
 
 import numpy as np
 
-import ui
-from utils import add
+from seven_stars import ui
+from seven_stars.utils import add
 
 
 # =============================================================================

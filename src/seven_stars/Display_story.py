@@ -1,6 +1,6 @@
 import os
 import time
-import ui
+from seven_stars import ui
 
 def display1():
 

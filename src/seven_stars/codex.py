@@ -5,9 +5,9 @@
 - 特殊效果（印记、消耗、克制、层数）由数据字段生成；
 - 技能与敌方能力是固定文案，数值与 `Skill.py`、`level_config` 保持一致。
 """
-import ui
+from seven_stars import ui
 
-from basic_information import action_info
+from seven_stars.basic_information import action_info
 
 
 # =============================================================================

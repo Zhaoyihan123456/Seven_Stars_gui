@@ -1,6 +1,6 @@
-from game import frozen, Lunarlander
+from seven_stars.game import frozen, Lunarlander
 import time
-import ui
+from seven_stars import ui
 
 def smallgame(player):
     

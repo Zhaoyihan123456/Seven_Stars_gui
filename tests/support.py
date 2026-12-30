@@ -3,7 +3,7 @@
 
 对应旧版 main.py 里的 `test_Player`，`python main.py --test` 使用。
 """
-from player.model import Player
+from seven_stars.player.model import Player
 
 
 def make_test_player():

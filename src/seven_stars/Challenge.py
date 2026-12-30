@@ -7,9 +7,9 @@
 """
 import time
 
-import ui
-from level_config.level import run_spec
-from level_config.trials import TRIALS
+from seven_stars import ui
+from seven_stars.level_config.level import run_spec
+from seven_stars.level_config.trials import TRIALS
 
 
 def challenge(player):

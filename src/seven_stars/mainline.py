@@ -1,9 +1,9 @@
-import ui
-import Display_story
+from seven_stars import ui
+from seven_stars import Display_story
 
-from level_config.chapter1 import LEVELS as CHAPTER1_LEVELS
-from level_config.chapter2 import LEVELS as CHAPTER2_LEVELS
-from level_config.level import run_spec
+from seven_stars.level_config.chapter1 import LEVELS as CHAPTER1_LEVELS
+from seven_stars.level_config.chapter2 import LEVELS as CHAPTER2_LEVELS
+from seven_stars.level_config.level import run_spec
 
 
 LEVELS = {**CHAPTER1_LEVELS, **CHAPTER2_LEVELS}

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seven-stars"
+version = "0.1.0"
+description = "七星：基于 PyQt5 的单机策略对战游戏"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Zhaoyihan123456", email = "2840595531@qq.com" },
+]
+dependencies = [
+    "PyQt5",
+    "numpy",
+    "gymnasium",
+    "pygame",
+]
+
+[project.scripts]
+seven-stars = "seven_stars.main:entry"
+
+[project.urls]
+Repository = "https://github.com/Zhaoyihan123456/Seven_Stars_gui"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
