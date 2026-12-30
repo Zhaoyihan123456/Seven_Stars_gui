@@ -209,7 +209,7 @@ def policy4(s1, s2, a2, P, f1, f2): # 羊角
             return a, text
     return a, None
 
-def policy_kinfe(s1, s2, a2, P, f1, f2):
+def policy_knife(s1, s2, a2, P, f1, f2):
     maxxiqi = [0, 0, 1, 3, 3, 4]
     maxharm = [0, 1.5, 2, 3.75, 4, 5]
     maxaction = [0, 9, 3, 14, 5, 8]

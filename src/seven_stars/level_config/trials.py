@@ -91,13 +91,13 @@ TRIALS['狗爪试炼'] = LevelSpec(
 TRIALS['剁试炼'] = LevelSpec(
     rounds=(
         Round('你需要击败拥有剁并且开局有一口气的丁波',
-              agent=_ai(policy.policy_kinfe), p=0,
+              agent=_ai(policy.policy_knife), p=0,
               skills={'先发制人': {}, '失明诅咒': {'prob': 0.4}}),
         Round('你击败了丁波，但他狗叫自己手感不好要求再战',
-              agent=_ai(policy.policy_kinfe), p=0.25,
+              agent=_ai(policy.policy_knife), p=0.25,
               skills={'先发制人': {}, '无中生有': {'prob': 0.15}, '失明诅咒': {'prob': 0.8}}),
         Round('你再次击败了丁波，但他说这把不算，并禁用了你的技能',
-              agent=_ai(policy.policy_kinfe), p=0.3,
+              agent=_ai(policy.policy_knife), p=0.3,
               skills={'先发制人': {}, '禁用技能': {}, '无中生有': {'prob': 0.15}, '失明诅咒': {'prob': 1.1}}),
     ),
     first=Reward((

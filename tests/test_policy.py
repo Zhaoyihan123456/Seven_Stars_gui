@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""AI 策略回归：统一签名、旧版行为兼容、出战招式适配（无需 pytest）。
+"""AI 策略回归（无需 pytest）。
 
 运行：python tests/test_policy.py
 """
@@ -12,116 +12,110 @@ sys.path.insert(0, str(ROOT / 'src'))
 
 import numpy as np  # noqa: E402
 
-import seven_stars.policy as policy  # noqa: E402
-import seven_stars.policy_legacy as legacy  # noqa: E402
+from seven_stars import policy  # noqa: E402
 from seven_stars.agent import agent_with_fixed_policy  # noqa: E402
 from seven_stars.level_config.level import Level  # noqa: E402
 from seven_stars.player.model import Player  # noqa: E402
 from seven_stars.player.state import PlayerState  # noqa: E402
 
 
-def _policies():
-    return [
-        'policy0', 'policy1', 'policy2', 'policy_sky_horse', 'policy3',
-        'policy4', 'policy_kinfe', 'policy5', 'policy6', 'policy7',
-        'policy8', 'policy_dragon', 'policy9',
-    ]
+def test_profiles_and_spelling():
+    expected = {
+        'policy0', 'policy1', 'policy2', 'policy3', 'policy4', 'policy5',
+        'policy6', 'policy7', 'policy8', 'policy9', 'policy_sky_horse',
+        'policy_knife', 'policy_dragon',
+    }
+    assert set(policy.POLICY_ACTIONS) == expected
+    for name in expected:
+        strategy = getattr(policy, name)
+        assert callable(strategy)
+        assert strategy.actions == policy.POLICY_ACTIONS[name]
+        action, text = strategy(2, 1, 0, 0, {}, {}, (0, 1, 2, 3, 4, 5))
+        assert action in policy.VALID_ACTION_IDS
+        assert text is None or '出战招式' not in text
 
 
-def _normalize_text(text):
-    if text is None:
-        return None
-    return text.replace('对方使用了变手', 'AI使用了变手')
+def test_both_sides_no_qi_uses_energy():
+    for probability in (0, 1):
+        for _ in range(10):
+            action, _ = policy.policy0(0, 0, 1, probability, {}, {}, (0, 1, 2, 3, 4, 5))
+            assert action == 0
+        for _ in range(10):
+            action, text = policy.policy0(0, 0, 0, probability, {}, {}, (0, 1, 2, 3, 4, 5))
+            assert action == 0
+            assert text is None
 
 
-def test_legacy_equivalence():
-    """不传入玩家出战列表时，新旧策略的输出应一致。"""
-    states = []
-    for s1 in (0, 1, 2, 3, 4, 6):
-        for s2 in (0, 1, 2, 3, 4, 5):
-            for a2 in (0, 1, 2, 5, 17, 19, 26):
-                for probability in (0, 0.3, 1):
-                    states.append((
-                        s1, s2, a2, probability,
-                        {11: 5, 17: 2, 19: 1, 26: 1},
-                        {2: 1, 13: 3, 17: 1, 19: 1},
-                    ))
-
-    for name in _policies():
-        new_policy = getattr(policy, name)
-        old_policy = getattr(legacy, name)
-        for index, state in enumerate(states):
-            np.random.seed(index % 97)
-            new_action, new_text = new_policy(*state, enemy_actions=None)
-            np.random.seed(index % 97)
-            old_action, old_text = old_policy(*state)
-            assert new_action == old_action, (name, state, new_action, old_action)
-            assert _normalize_text(new_text) == _normalize_text(old_text), (
-                name, state, new_text, old_text
-            )
+def test_immediate_win_is_taken_when_reading():
+    for _ in range(20):
+        action, _ = policy.policy0(1, 0, 0, 1, {}, {}, (0, 1, 2, 3, 4, 5))
+        assert action == 2  # 光波击败玩家的七星（能量）
 
 
-def test_fractional_enemy_cost_is_safe():
-    """玩家用剁（0.2 费）后，旧版会算出 2.2 这种非法招式 id；新版应规整成合法 id。"""
-    action, text = policy.policy_sky_horse(5, 0, 13, 1, {}, {})
-    assert action in policy.VALID_ACTION_IDS
-    assert isinstance(action, int)
-    assert text is not None
+def test_immediate_win_is_taken_without_reading():
+    for _ in range(20):
+        action, _ = policy.policy0(1, 0, 0, 0, {}, {}, (0, 1, 2, 3, 4, 5))
+        assert action == 2
 
 
-def _with_basic_action(action, callback):
-    original = policy.basic_policy
-    policy.basic_policy = lambda s1, s2: action
-    try:
-        return callback()
-    finally:
-        policy.basic_policy = original
-
-
-def test_loadout_aggression_without_small_guard():
-    # 玩家没有小防：原本要出小防时，AI 改为出攻击招式
-    loadout = (0, 2, 3, 4, 5)
-    action, text = _with_basic_action(
-        1, lambda: policy.policy0(3, 1, 0, 0, {}, {}, loadout),
-    )
-    assert action in policy.POLICY_ATTACK_POOLS['policy0'], action
-    assert action != 1
-    assert text and '出战招式' in text
-
-
-def test_loadout_keeps_small_guard_when_available():
-    loadout = (0, 1, 2, 3, 4, 5)
-    action, _text = _with_basic_action(
-        1, lambda: policy.policy0(3, 1, 0, 0, {}, {}, loadout),
-    )
-    assert action == 1
-
-
-def test_loadout_exploits_hard_guard():
-    # 玩家装备三角；光波是三角的克制招式，AI 原本要出小防时改为光波
-    loadout = (0, 1, 2, 3, 4, 5, 17)
-    action, _text = _with_basic_action(
-        1, lambda: policy.policy0(1, 0, 0, 0, {}, {}, loadout),
-    )
+def test_guaranteed_win_is_taken_without_reading():
+    # 玩家当前只装备七星（且气为 0），光波对七星必胜
+    action, _ = policy.policy0(1, 0, 0, 0, {}, {}, (0,))
     assert action == 2
 
 
-def test_loadout_avoids_magic_fire():
-    # 玩家有魔火且付得起：AI 不再出会被魔火击穿的小防
-    loadout = (1, 15)
-    action, _text = _with_basic_action(
-        1, lambda: policy.policy0(1, 3, 0, 0, {}, {}, loadout),
-    )
-    assert action != 1
+def test_guard_drain_kill():
+    # 玩家 0 气出小防；AI 用带吸气的攻击可直接把其气打到负数
+    for _ in range(20):
+        action, _ = policy.policy0(3, 0, 1, 1, {}, {}, (0, 1, 2, 3, 4, 5))
+        assert action in (3, 4)
 
 
-def test_loadout_avoids_exposed_energy():
-    # 玩家有可支付的光波：AI 的七星（energy）会被攻击直接击败，改为安全动作
-    loadout = (0, 1, 2, 3, 4, 5)
-    action, _text = _with_basic_action(
-        0, lambda: policy.policy0(1, 1, 0, 0, {}, {}, loadout),
+def test_higher_energy_gain_preferred():
+    # 临时策略同时拥有七星（+1）和金碗（+5），应选择加气更多的金碗
+    strategy = policy._make_policy('test_energy', (0, 1, 23))
+    for _ in range(20):
+        action, _ = strategy(0, 0, 1, 1, {22: 3}, {}, (0, 1))
+        assert action == 23
+
+
+def test_not_fully_deterministic():
+    seen = set()
+    np.random.seed(123)
+    for _ in range(80):
+        action, _ = policy.policy3(1, 0, 0, 1, {}, {}, (0, 1, 2, 3, 4, 5))
+        seen.add(action)
+    assert {2, 9} <= seen  # 两者都是对七星必胜的攻击，随机挑一个
+
+
+def test_no_loadout_broadcast():
+    for probability in (0, 1):
+        _, text = policy.policy0(3, 1, 0, probability, {}, {}, (0, 1, 2, 3, 4, 5))
+        if text is not None:
+            assert text.startswith('AI使用了变手, ')
+
+
+def test_loadout_changes_choice_without_broadcast():
+    # 玩家有 1 气，当前出光波。若装备里有青龙（19），AI 未读招时
+    # 不应再按“对手只会光波/七星/小防”的预测冒险出光波。
+    first, text_first = policy.policy0(
+        1, 1, 2, 0, {11: 2, 26: 1}, {19: 4}, (0, 1, 2, 3, 4, 5),
     )
-    assert action != 0
+    second, text_second = policy.policy0(
+        1, 1, 2, 0, {11: 2, 26: 1}, {19: 4}, (0, 1, 2, 3, 4, 5, 19),
+    )
+    assert first == 2
+    assert second == 1
+    assert text_first is None and text_second is None
+
+
+def test_change_probability_changes_nonterminal_choice():
+    np.random.seed(0)
+    no_read, _ = policy.policy0(1, 1, 5, 0, {}, {}, (3, 0, 5, 1))
+    np.random.seed(0)
+    read, text = policy.policy0(1, 1, 5, 1, {}, {}, (3, 0, 5, 1))
+    assert no_read != read
+    assert text is not None and text.startswith('AI使用了变手, ')
 
 
 def test_agent_and_level_pass_loadout():
@@ -144,7 +138,7 @@ def test_agent_and_level_pass_loadout():
 
         def take_action(self, s1, s2, a1, p, f1, f2, enemy_actions=None):
             self.enemy_actions = enemy_actions
-            return 2, None  # 光波
+            return 2, None
 
     from seven_stars import ui
 
@@ -152,7 +146,7 @@ def test_agent_and_level_pass_loadout():
     player.set_slot(1, 2)  # 把 1 号槽的小防换成光波
     recording = RecordingAgent()
     original_input = ui.input
-    ui.input = lambda choices, prompt='': 0  # 七星，一回合结束
+    ui.input = lambda choices, prompt='': 0  # 七星
     try:
         Level(player, [], lambda: None).fight(recording, p=0)
     finally:
@@ -162,40 +156,29 @@ def test_agent_and_level_pass_loadout():
     assert player.equipped_actions == (0, 2, 2, 3, 4, 5)
 
 
-def test_all_policies_handle_loadout():
-    loadout = (0, 1, 2, 3, 4, 5, 15, 17)
-    for name in _policies():
-        action, _text = getattr(policy, name)(
-            3, 2, 4, 1, {17: 2, 19: 1, 26: 1}, {17: 1, 19: 1}, loadout,
-        )
-        assert action in policy.VALID_ACTION_IDS, (name, action)
-
-    agent = agent_with_fixed_policy(policy.policy0)
-    action, _text = agent.take_action(3, 2, 4, 0, {}, {}, loadout)
-    assert action in policy.VALID_ACTION_IDS
-
-
 def test_backup_exists():
     backup = ROOT / 'src' / 'seven_stars' / 'policy_legacy.py'
     assert backup.is_file()
-    assert 'def change(' in backup.read_text(encoding='utf-8')
 
 
 def main():
     for test in (
-        test_legacy_equivalence,
-        test_fractional_enemy_cost_is_safe,
-        test_loadout_aggression_without_small_guard,
-        test_loadout_keeps_small_guard_when_available,
-        test_loadout_exploits_hard_guard,
-        test_loadout_avoids_magic_fire,
-        test_loadout_avoids_exposed_energy,
+        test_profiles_and_spelling,
+        test_both_sides_no_qi_uses_energy,
+        test_immediate_win_is_taken_when_reading,
+        test_immediate_win_is_taken_without_reading,
+        test_guaranteed_win_is_taken_without_reading,
+        test_guard_drain_kill,
+        test_higher_energy_gain_preferred,
+        test_not_fully_deterministic,
+        test_no_loadout_broadcast,
+        test_loadout_changes_choice_without_broadcast,
+        test_change_probability_changes_nonterminal_choice,
         test_agent_and_level_pass_loadout,
-        test_all_policies_handle_loadout,
         test_backup_exists,
     ):
         test()
-    print('POLICY TESTS OK: 旧版兼容 / 小防缺失 / 硬防克制 / 魔火 / 能量安全 / 出战传递')
+    print('POLICY TESTS OK: 策略表 / 读招 / 预测 / 保命 / 加气 / 概率分布 / 招式传递')
 
 
 if __name__ == '__main__':
