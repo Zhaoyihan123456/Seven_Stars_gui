@@ -67,7 +67,7 @@ def test_seal_in_real_fight():
         def __init__(self):
             self.calls = 0
 
-        def take_action(self, s1, s2, a1, p, f1, f2):
+        def take_action(self, s1, s2, a1, p, f1, f2, enemy_actions=None):
             self.calls += 1
             return 1, None  # 小防
 

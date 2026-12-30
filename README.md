@@ -56,6 +56,7 @@ python tests/test_save.py
 python tests/test_shop.py
 python tests/test_outing.py
 python tests/test_bandit.py
+python tests/test_policy.py
 python tools/level_snapshot.py
 ```
 
@@ -66,6 +67,7 @@ python tools/level_snapshot.py
 - [技能](docs/技能.md)
 - [敌方能力](docs/敌方能力.md)
 - [招式数据结构](docs/招式数据结构.md)
+- [AI 策略](docs/AI策略.md)
 - [结构评审](docs/结构评审.md)
 
 ## 目录结构

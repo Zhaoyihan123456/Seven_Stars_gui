@@ -226,6 +226,14 @@ class Player:
             values.extend([0] * (LEGACY_ACTIONLIST_LEN - len(values)))
         return values
 
+    @property
+    def equipped_actions(self):
+        """当前已装配的招式 id（按槽位顺序，供 AI 读取出战招式）。"""
+        return tuple(
+            self._state.slots[index]
+            for index in self.actiondict
+        )
+
     def set_slot(self, index, action_id):
         index = int(index)
         if not 0 <= index < MAX_SLOTS:

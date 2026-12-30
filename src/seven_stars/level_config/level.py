@@ -98,6 +98,7 @@ class Level:
         done = False
         use_skill = True
         log = ''
+        enemy_actions = self.player.equipped_actions
         ui.battle_print(f'战斗开始  ·  对手：{self.name}', end='')
         round_no = 0
 
@@ -148,7 +149,7 @@ class Level:
             # 出招后清空两块日志，只保留本回合的结算信息
             ui.round_clear()
 
-            a2, text = agent.take_action(s2, s1, a1, p, f2, f1)
+            a2, text = agent.take_action(s2, s1, a1, p, f2, f1, enemy_actions)
             if text is not None:
                 log += text + '\n'
             #==================================================================

@@ -114,7 +114,7 @@ def test_shield_affects_real_fight():
         def __init__(self):
             self.calls = 0
 
-        def take_action(self, s1, s2, a1, p, f1, f2):
+        def take_action(self, s1, s2, a1, p, f1, f2, enemy_actions=None):
             self.calls += 1
             return 19, None  # 青龙
 
