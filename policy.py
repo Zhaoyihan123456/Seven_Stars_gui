@@ -1,6 +1,6 @@
 import numpy as np
 from basic_information import action_ids, action_info, basic_policy
-import ui
+
 
 def change(a, a2, s1, s2, f2, maxxiqi, maxaction, maxharm):
     if a2 == 0:
@@ -30,7 +30,7 @@ def policy0(s1, s2, a2, P, f1, f2):
     return: action
     '''
     a = basic_policy(s1, s2)
-    return a
+    return a, None
 
 def policy1(s1, s2, a2, P, f1, f2):
     '''
@@ -44,7 +44,7 @@ def policy1(s1, s2, a2, P, f1, f2):
         a = 7
     if s2 <= 3 and s1 >= 5:
         a = 8 
-    return a
+    return a, None
 
 def policy2(s1, s2, a2, P, f1, f2):
     '''
@@ -86,10 +86,10 @@ def policy2(s1, s2, a2, P, f1, f2):
                 if action_info[a2]['cost'] == 3: a = 5
                 if action_info[a2]['cost'] == 4: a = 8
         if a != base:
-            ui.print('AI使用了变手, 他原本出的：', action_info[base]['name'])
-            ui.print('他变成了', action_info[a]['name'])
+            text = f'AI使用了变手, 他原本出的：{action_info[base]["name"]}, 他变成了{action_info[a]["name"]}'
+            return a, text
 
-    return a
+    return a, None
 
 def policy_sky_horse(s1, s2, a2, P, f1, f2):
     '''
@@ -136,10 +136,10 @@ def policy_sky_horse(s1, s2, a2, P, f1, f2):
         a = 6
     
     if a != base:
-        ui.print('丁波使用了变手, 他原本出的：', action_info[base]['name'])
-        ui.print('他变成了', action_info[a]['name'])
+        text = f'对方使用了变手, 他原本出的：{action_info[base]["name"]}, 他变成了{action_info[a]["name"]}'
+        return a, text
     
-    return a
+    return a, None
 
 def policy3(s1, s2, a2, P, f1, f2):
     '''
@@ -165,12 +165,12 @@ def policy3(s1, s2, a2, P, f1, f2):
         a = change(a, a2, s1, s2, f2, maxxiqi, maxaction, maxharm)
 
         if a != base:
-            ui.print('对方使用了变手, 他原本出的：', action_info[base]['name'])
-            ui.print('他变成了', action_info[a]['name'])
+            text = f'AI使用了变手, 他原本出的：{action_info[base]["name"]}, 他变成了{action_info[a]["name"]}'
+            return a, text
 
-    return a
+    return a, None
 
-def policy4(s1, s2, a2, P, f1, f2):
+def policy4(s1, s2, a2, P, f1, f2): # 羊角
     '''
     input: 自己的气，对手的气
     return: action
@@ -205,9 +205,9 @@ def policy4(s1, s2, a2, P, f1, f2):
         if a2 == 13 and a == 11:
             a = 1
         if a != base:
-            ui.print('对方使用了变手, 他原本出的：', action_info[base]['name'])
-            ui.print('他变成了', action_info[a]['name'])
-    return a
+            text = f'AI使用了变手, 他原本出的：{action_info[base]["name"]}, 他变成了{action_info[a]["name"]}'
+            return a, text
+    return a, None
 
 def policy_kinfe(s1, s2, a2, P, f1, f2):
     maxxiqi = [0, 0, 1, 3, 3, 4]
@@ -236,12 +236,12 @@ def policy_kinfe(s1, s2, a2, P, f1, f2):
             if action_info[13]['damage'][f1.get(13, 0)] > damage:
                 a = 13
         if a != base:
-                    ui.print('对方使用了变手, 他原本出的：', action_info[base]['name'])
-                    ui.print('他变成了', action_info[a]['name'])
+            text = f'AI使用了变手, 他原本出的：{action_info[base]["name"]}, 他变成了{action_info[a]["name"]}'
+            return a, text
 
-    return a
+    return a, None
 
-def policy5(s1, s2, a2, P, f1, f2):
+def policy5(s1, s2, a2, P, f1, f2): # 青龙
     '''
     input: 自己的气，对手的气
     return: action
@@ -267,11 +267,12 @@ def policy5(s1, s2, a2, P, f1, f2):
         a = change(a, a2, s1, s2, f2, maxxiqi, maxaction, maxharm)
 
         if a != base:
-            ui.print('对方使用了变手, 他原本出的：', action_info[base]['name'])
-            ui.print('他变成了', action_info[a]['name'])
-    return a
+            text = f'AI使用了变手, 他原本出的：{action_info[base]["name"]}, 他变成了{action_info[a]["name"]}'
+            return a, text
 
-def policy6(s1, s2, a2, P, f1, f2):
+    return a, None
+
+def policy6(s1, s2, a2, P, f1, f2): # 青龙 + 三角
     '''
     input: 自己的气，对手的气
     return: action
@@ -304,6 +305,9 @@ def policy6(s1, s2, a2, P, f1, f2):
     if maxxiqi[min(int(s1), 5)] > s2:
         a = maxaction[min(int(s1), 5)]
 
+    if a == 3 and  f1.get(17, 0) >= 1:
+        a = 18
+
     p = np.random.random()
     base = a
     if p <= P:
@@ -319,11 +323,12 @@ def policy6(s1, s2, a2, P, f1, f2):
             a = 18
         
         if a != base:
-            ui.print('对方使用了变手, 他原本出的：', action_info[base]['name'])
-            ui.print('他变成了', action_info[a]['name'])
-    return a
+            text = f'AI使用了变手, 他原本出的：{action_info[base]["name"]}, 他变成了{action_info[a]["name"]}'
+            return a, text
 
-def policy7(s1, s2, a2, P, f1, f2):
+    return a, None
+
+def policy7(s1, s2, a2, P, f1, f2): # 赤龙
     '''
     input: 自己的气，对手的气
     return: action
@@ -360,9 +365,209 @@ def policy7(s1, s2, a2, P, f1, f2):
             a = 27
 
         if a != base:
-            ui.print('对方使用了变手, 他原本出的：', action_info[base]['name'])
-            ui.print('他变成了', action_info[a]['name'])
-    return a
+            text = f'AI使用了变手, 他原本出的：{action_info[base]["name"]}, 他变成了{action_info[a]["name"]}'
+            return a, text
+
+    return a, None
+
+def policy8(s1, s2, a2, P, f1, f2): # 赤龙 + 三角
+    '''
+    input: 自己的气，对手的气
+    return: action
+    '''
+    maxxiqi = [0, 0, 1, 3, 3, 4]
+    maxharm = [0, 1.9, 2, 3.9, 4, 5]
+    maxaction = [0, 26, 3, 20, 5, 8]
+    a = basic_policy(s1, s2)
+    if a == 2:
+        a = 26
+    if a == 4:
+        a = 20
+    if s2 <= 3 and s1 >= 5:
+        a = 8 
+    if s2 <= 2 and s1 >= 3:
+        a = 20
+
+    if s1 >= 2 and s2 == s1 and np.random.random() < 0.3:
+        a = 27
+
+    if s1 >= 2 and s2 > s1 and np.random.random() < 0.8:
+        a = 27
+
+
+    if maxxiqi[min(s1, 5)] <= s2 and s1 != 0:
+        if np.random.random() < 0.3:
+            a = 17
+    if a == 1 and np.random.random() < 0.5:
+            a = 17
+
+    if s1 > s2 and f1.get(17, 0) >= 1:
+        a = 18
+    if s1 == s2 and s1 >= 1 and f1.get(17, 0) >= 1 and np.random.random() < 0.5:
+        a = 18
+
+    if maxxiqi[min(int(s1), 5)] > s2:
+        a = maxaction[min(int(s1), 5)]
+
+    if a == 3 and  f1.get(17, 0) >= 1:
+        a = 18
+
+    p = np.random.random()
+    base = a
+    if p <= P:
+        
+        a = change(a, a2, s1, s2, f2, maxxiqi, maxaction, maxharm)
+        if s1 >= 2 and action_info[a2]['type'] == 'attack':
+            a = 27
+        if a2 not in [2, 19, 20] and a == 1:
+            a = 17
+
+        if action_info[a2]['type'] == 'attack':
+            damage = action_info[a2]['damage'][f2.get(a2, 0)] if 'T' in action_info[a2].keys() else action_info[a2]['damage']
+            if damage < 2 and s1 == 1 and f1.get(17, 0) >= 1:
+                a = 18
+        if s1 == 1 and s2 == 0 and f1.get(17, 0) >= 1:
+            a = 18
+             
+        if a != base:
+            text = f'AI使用了变手, 他原本出的：{action_info[base]["name"]}, 他变成了{action_info[a]["name"]}'
+            return a, text
+
+    return a, None
+
+def policy_dragon(s1, s2, a2, P, f1, f2):
+    '''
+    input: 自己的气，对手的气
+    return: action
+    '''
+    maxxiqi = [0, 0, 1, 3, 3, 4]
+    maxharm = [0, 1.9, 2, 3.9, 4, 5]
+    maxaction = [0, 26, 3, 20, 5, 8]
+    a = basic_policy(s1, s2)
+    if a == 2:
+        a = 26
+    if a == 4:
+        a = 20
+    if s2 <= 3 and s1 >= 5:
+        a = 8 
+    if s2 <= 2 and s1 >= 3:
+        a = 20
+
+    if s1 >= 2 and s2 == s1 and np.random.random() < 0.3:
+        a = 27
+
+    if s1 >= 2 and s2 > s1 and np.random.random() < 0.8:
+        a = 27
+
+    if maxxiqi[min(s2, 5)] > s1 and np.random.random() < 0.5:
+        a = 17
+        
+    if s1 > s2 and f1.get(17, 0) >= 1:
+        a = 18
+    if s1 == s2 and s1 >= 1 and f1.get(17, 0) >= 1 and np.random.random() < 0.5:
+        a = 18
+
+    if maxxiqi[min(int(s1), 5)] > s2:
+        a = maxaction[min(int(s1), 5)]
+
+    if a == 3 and  f1.get(17, 0) >= 1:
+        a = 18
+
+    if f1.get(26, 0) > f1.get(19, 0) and a == 26:
+        a = 19
+        
+    if f1.get(19, 0) >= 1 and f1.get(26, 0) >= 1 and s1 >= 2:
+        a = 28
+    p = np.random.random()
+    base = a
+    if p <= P:
+        
+        a = change(a, a2, s1, s2, f2, maxxiqi, maxaction, maxharm)
+        if s1 >= 2 and action_info[a2]['type'] == 'attack':
+            a = 27
+        if a2 not in [2, 19, 20] and a == 1:
+            a = 17
+
+        if action_info[a2]['type'] == 'attack':
+            damage = action_info[a2]['damage'][f2.get(a2, 0)] if 'T' in action_info[a2].keys() else action_info[a2]['damage']
+            if damage < 2 and s1 == 1 and f1.get(17, 0) >= 1:
+                a = 18
+        if s1 == 1 and s2 == 0 and f1.get(17, 0) >= 1:
+            a = 18
+
+        if f1.get(19, 0) >= 1 and f1.get(26, 0) >= 1 and s1 >= 2:
+            a = 28
+             
+        if a != base:
+            text = f'对方使用了变手, 他原本出的：{action_info[base]["name"]}, 他变成了{action_info[a]["name"]}'
+            return a, text
+
+    return a, None
+
+def policy9(s1, s2, a2, P, f1, f2): # 赤龙 + 青龙 + 三角 + 羊角
+    '''
+    input: 自己的气，对手的气
+    return: action
+    '''
+    maxxiqi = [0, 0, 1, 3, 3, 4]
+    maxharm = [0, 1.9, 2, 3.9, 4, 5]
+    maxaction = [0, 26, 3, 20, 5, 8]
+    a = basic_policy(s1, s2)
+    if a == 2:
+        a = 26
+    if a == 4:
+        a = 20
+    if s2 <= 3 and s1 >= 5:
+        a = 8 
+    if s2 <= 2 and s1 >= 3:
+        a = 20
+
+    if s1 >= 2 and s2 == s1 and np.random.random() < 0.3:
+        a = 27
+
+    if s1 >= 2 and s2 > s1 and np.random.random() < 0.8:
+        a = 27
+
+
+    if maxxiqi[min(s1, 5)] <= s2 and s1 != 0:
+        if np.random.random() < 0.3:
+            a = 17
+    if a == 1 and np.random.random() < 0.5:
+            a = 17
+
+    if s1 > s2 and f1.get(17, 0) >= 1:
+        a = 18
+    if s1 == s2 and s1 >= 1 and f1.get(17, 0) >= 1 and np.random.random() < 0.5:
+        a = 18
+
+    if maxxiqi[min(int(s1), 5)] > s2:
+        a = maxaction[min(int(s1), 5)]
+
+    if a == 3 and  f1.get(17, 0) >= 1:
+        a = 18
+
+    p = np.random.random()
+    base = a
+    if p <= P:
+        
+        a = change(a, a2, s1, s2, f2, maxxiqi, maxaction, maxharm)
+        if s1 >= 2 and action_info[a2]['type'] == 'attack':
+            a = 27
+        if a2 not in [2, 19, 20] and a == 1:
+            a = 17
+
+        if action_info[a2]['type'] == 'attack':
+            damage = action_info[a2]['damage'][f2.get(a2, 0)] if 'T' in action_info[a2].keys() else action_info[a2]['damage']
+            if damage < 2 and s1 == 1 and f1.get(17, 0) >= 1:
+                a = 18
+        if s1 == 1 and s2 == 0 and f1.get(17, 0) >= 1:
+            a = 18
+             
+        if a != base:
+            text = f'AI使用了变手, 他原本出的：{action_info[base]["name"]}, 他变成了{action_info[a]["name"]}'
+            return a, text
+
+    return a, None
 
 action_ids = {'诛神·创世之力' : -1,
               '七星' : 0,

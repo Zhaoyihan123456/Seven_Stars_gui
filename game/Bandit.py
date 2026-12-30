@@ -76,9 +76,18 @@ def magicdragon(player):
     while True:
         ui.cls()
         ui.header('神龙转盘')
-        ui.print('消耗一个神龙令，概率获得金币、青龙/赤龙碎片、鳞片或金龙秘籍')
+        can_gold_draw = player.progress > 20
+        if can_gold_draw:
+            ui.print('消耗一个神龙令或100金币，概率获得金币、青龙/赤龙碎片、鳞片或金龙秘籍')
+        else:
+            ui.print('消耗一个神龙令，概率获得金币、青龙/赤龙碎片、鳞片或金龙秘籍')
         ui.print(f"你拥有的神龙令数量：{player.Certificate.get('神龙令', 0)}")
-        choices = [('返回主界面', 'Q'), ('抽奖', '1')]
+        if can_gold_draw:
+            ui.print(f"你拥有的金币：{player.gold}")
+
+        choices = [('返回主界面', 'Q'), ('消耗1个神龙令抽奖', '1')]
+        if can_gold_draw:
+            choices.append(('花费100金币抽奖', '2'))
         x = ui.input(choices, prompt='请选择')
         if x == 'Q':
             return 
@@ -89,6 +98,17 @@ def magicdragon(player):
                 ui.input([('返回', 'ok')], '')
             else:
                 player.Certificate['神龙令'] -= 1
+                ui.print('抽奖开始！')
+                Lottery_draw(player)
+
+                ui.input([('返回', 'ok')], '')
+        elif x == '2' and can_gold_draw:
+            ui.cls()
+            if player.gold < 100:
+                ui.print('金币不足！')
+                ui.input([('返回', 'ok')], '')
+            else:
+                player.gold -= 100
                 ui.print('抽奖开始！')
                 Lottery_draw(player)
 

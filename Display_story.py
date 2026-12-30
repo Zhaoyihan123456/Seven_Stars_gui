@@ -51,12 +51,19 @@ def display1():
     time.sleep(2)
     ui.print('')
     ui.print('第一章——终')
+
+
+def display2():
+    ui.cls()
+    ui.header('第二章章末剧情')
     
+    ui.print('第二章——终')
+
 def display_story(cur):
     STORY[cur]()
 
 
-STORY = {1 : display1}   
+STORY = {1 : display1, 2 : display2}   
 
 
 

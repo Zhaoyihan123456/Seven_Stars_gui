@@ -141,6 +141,17 @@ class Pass(Op):
 
 
 @dataclass(frozen=True)
+class UnlockSkill(Op):
+    """把一个技能加入「可学习」列表（技能界面可见，仍需花钱学习）。"""
+
+    name: str
+    skill_id: str
+
+    def apply(self, player):
+        player.skill_info.allskill[self.name] = self.skill_id
+
+
+@dataclass(frozen=True)
 class Tokens(Op):
     """增减令牌类道具（如神龙令）。"""
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""神龙转盘：金龙秘籍解锁回归（无需 pytest）。
+"""神龙转盘：金龙秘籍解锁 / 金币抽奖回归（无需 pytest）。
 
 运行：python tests/test_bandit.py
 """
@@ -11,12 +11,32 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np
 
+import game.Bandit as bandit
 import ui
-from game.Bandit import Lottery_draw
+from game.Bandit import Lottery_draw, magicdragon
 from player.model import Player
 from player.state import PlayerState
 
 ui.print = lambda *args, **kwargs: None
+ui.cls = lambda: None
+ui.header = lambda title: None
+
+
+def run_menu(player, script):
+    """跑一遍神龙转盘菜单，返回每次 ui.input 收到的选项。"""
+    seen = []
+    original_input = ui.input
+
+    def fake_input(choices, prompt=''):
+        seen.append(list(choices))
+        return script.pop(0)
+
+    ui.input = fake_input
+    try:
+        magicdragon(player)
+    finally:
+        ui.input = original_input
+    return seen
 
 
 def draw(player, value=0.905):
@@ -61,11 +81,80 @@ def test_legacy_save_gets_action_unlocked():
     assert player.gold == 666
 
 
+def test_gold_draw_locked_before_level20():
+    player = Player(PlayerState())
+    player.progress = 20
+    seen = run_menu(player, ['Q'])
+
+    labels = [label for label, _ in seen[0]]
+    assert '花费100金币抽奖' not in labels
+    assert '消耗1个神龙令抽奖' in labels
+
+
+def test_gold_draw_after_level20():
+    player = Player(PlayerState())
+    player.progress = 21
+    player.gold = 1000
+    called = []
+
+    original_draw = bandit.Lottery_draw
+    bandit.Lottery_draw = lambda p: called.append(p)
+    try:
+        seen = run_menu(player, ['2', 'ok', 'Q'])
+    finally:
+        bandit.Lottery_draw = original_draw
+
+    labels = [label for label, _ in seen[0]]
+    assert '花费100金币抽奖' in labels
+    assert player.gold == 900
+    assert called == [player]
+
+
+def test_gold_draw_not_enough_gold():
+    player = Player(PlayerState())
+    player.progress = 21
+    player.gold = 50
+    called = []
+
+    original_draw = bandit.Lottery_draw
+    bandit.Lottery_draw = lambda p: called.append(p)
+    try:
+        run_menu(player, ['2', 'ok', 'Q'])
+    finally:
+        bandit.Lottery_draw = original_draw
+
+    assert player.gold == 50
+    assert called == []
+
+
+def test_token_draw_still_works():
+    player = Player(PlayerState())
+    player.progress = 21
+    player.gold = 1000
+    player.Certificate['神龙令'] = 1
+    called = []
+
+    original_draw = bandit.Lottery_draw
+    bandit.Lottery_draw = lambda p: called.append(p)
+    try:
+        run_menu(player, ['1', 'ok', 'Q'])
+    finally:
+        bandit.Lottery_draw = original_draw
+
+    assert player.Certificate.get('神龙令', 0) == 0
+    assert player.gold == 1000
+    assert called == [player]
+
+
 def main():
     for test in (test_first_draw_unlocks, test_repeat_draw_converts_to_gold,
-                 test_legacy_save_gets_action_unlocked):
+                 test_legacy_save_gets_action_unlocked,
+                 test_gold_draw_locked_before_level20,
+                 test_gold_draw_after_level20,
+                 test_gold_draw_not_enough_gold,
+                 test_token_draw_still_works):
         test()
-    print('BANDIT TESTS OK: 金龙首次解锁 / 重复转化 / 旧存档补解锁')
+    print('BANDIT TESTS OK: 金龙解锁 / 重复转化 / 旧存档 / 金币抽奖门槛 / 扣费 / 令牌抽奖')
     return 0
 
 

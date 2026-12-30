@@ -3,7 +3,14 @@ from Shop import shopping
 import ui
 
 
+def sync_skill_unlocks(player):
+    """按进度补解锁技能（兼容本次更新前就通关第 15 关的存档）。"""
+    if player.progress > 15 and '神龙护盾' not in player.skill_info.allskill:
+        player.skill_info.allskill['神龙护盾'] = '4'
+
+
 def skill(player):
+    sync_skill_unlocks(player)
     while True:
         ui.cls()
         ui.header('技能')
@@ -28,7 +35,8 @@ def check(my_skill):
         ui.print('目前无技能')
     else:
         for name, info in my_skill.items():
-            ui.print(f"技能：{name} | 触发概率：{info['prob']} | 等级: {info['level']} |  满级：{info['maxlevel']}")
+            label = '减益' if name == '神龙护盾' else '触发概率'
+            ui.print(f"技能：{name} | {label}：{info['prob']} | 等级: {info['level']} |  满级：{info['maxlevel']}")
     ui.input([('返回', 'ok')], '')
 #======================================================================
 #技能升级
@@ -37,13 +45,24 @@ def improve_skill(player, skill_info):
     while True:
         ui.cls()
         ui.header('技能升级')
-        ui.print('可升级技能：', list(skill_info.allskill.keys()))
-        choices = [(k, v) for k, v in skill_info.allskill.items()] + [('退出', 'Q')]
+        learned = skill_info.my_skill
+        available = [
+            (name, skill_id)
+            for name, skill_id in skill_info.allskill.items()
+            if name in learned and learned[name]['level'] < learned[name]['maxlevel']
+        ]
+        if not available:
+            ui.print('暂无可升级的技能（未学习或已满级）')
+            ui.input([('返回', 'ok')], '')
+            return
+
+        ui.print('可升级技能：', ','.join([name for name, _ in available]))
+        choices = available + [('退出', 'Q')]
         x = ui.input(choices, prompt='选择要升级的技能')
         if x == 'Q':
             return 
         
-        elif x in skill_info.allskill.values():
+        elif x in [skill_id for _, skill_id in available]:
             improving(player, x)
         else:
             ui.print('输入不合法，请重新输入')
@@ -64,7 +83,8 @@ def improving(player, x):
     prob = player.skill_info.my_skill[name]['prob']
     level = player.skill_info.my_skill[name]['level']
     maxlevel = player.skill_info.my_skill[name]['maxlevel']
-    text = f'目前{name}等级：{level}, 触发概率: {prob * 100}%, 你是否愿意花费{improve_price[x]}金币升级{name}?(满级{maxlevel}级)'
+    label = '减益' if name == '神龙护盾' else '触发概率'
+    text = f'目前{name}等级：{level}, {label}：{prob * 100}%, 你是否愿意花费{improve_price[x]}金币升级{name}?(满级{maxlevel}级)'
     shopping(player, improve_price[x], text, success=success_improve[x])
 
 
@@ -75,12 +95,23 @@ def study_skill(player, skill_info):
     while True:
         ui.cls()
         ui.header('技能学习')
-        ui.print('可学习技能：', list(skill_info.allskill.keys()))
-        choices = [(k, v) for k, v in skill_info.allskill.items()] + [('退出', 'Q')]
+        learned_names = set(skill_info.my_skill)
+        available = [
+            (name, skill_id)
+            for name, skill_id in skill_info.allskill.items()
+            if name not in learned_names
+        ]
+        if not available:
+            ui.print('暂无可学习的技能')
+            ui.input([('返回', 'ok')], '')
+            return
+
+        ui.print('可学习技能：', ','.join([name for name, _ in available]))
+        choices = available + [('退出', 'Q')]
         x = ui.input(choices, prompt='选择要学习的技能')
         if x == 'Q':
             return 
-        elif x in skill_info.allskill.values():
+        elif x in [skill_id for _, skill_id in available]:
             studying(player, x)
         else:
             ui.print('输入不合法，请重新输入')
@@ -162,8 +193,33 @@ def success_improve3(player):
 
 
 #======================================================================
-SKILL = {'1' : '忍耐', '2' : '天马回收', '3' : '旌旗'}
-success_study = {'1' : success1, '2' : success2, '3' : success3}
-success_improve = {'1' : success_improve1, '2' : success_improve2, '3' : success_improve3}
-improve_price = {'1' : 40, '2' : 60, '3' : 60}
-study_price = {'1' : 60, '2' : 80, '3' : 120}
+#神龙护盾
+#======================================================================
+def success4(player):
+    ui.cls()
+    ui.header('学习成功')
+    ui.print('你学会了神龙护盾：敌方「龙行龘龘」的触发概率降低30%')
+    ui.print('本回合小防被封印时，额外提供一个等同于小防的「神龙护盾」选项')
+    player.skill_info.my_skill['神龙护盾'] = {'prob' : 0.3, 'level' : 1, 'maxlevel' : 5}
+    ui.print('神龙护盾学习成功')
+    ui.input([('返回', 'ok')], '')
+
+def success_improve4(player):
+    ui.cls()
+    ui.header('升级成功')
+    ui.print('神龙护盾的减益提高10%')
+    player.skill_info.my_skill['神龙护盾']['prob'] += 0.1
+    player.skill_info.my_skill['神龙护盾']['level'] += 1
+    prob = player.skill_info.my_skill['神龙护盾']['prob']
+    ui.print(f'神龙护盾升级成功, 龙行龘龘触发概率降低{prob * 100}%')
+    ui.input([('返回', 'ok')], '')
+
+
+
+
+#======================================================================
+SKILL = {'1' : '忍耐', '2' : '天马回收', '3' : '旌旗', '4' : '神龙护盾'}
+success_study = {'1' : success1, '2' : success2, '3' : success3, '4' : success4}
+success_improve = {'1' : success_improve1, '2' : success_improve2, '3' : success_improve3, '4' : success_improve4}
+improve_price = {'1' : 40, '2' : 60, '3' : 60, '4' : 80}
+study_price = {'1' : 60, '2' : 80, '3' : 120, '4' : 250}

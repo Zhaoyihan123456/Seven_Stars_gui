@@ -1,5 +1,30 @@
 import time
+import codex
+from basic_information import action_info
 import ui
+
+
+def show_my_actions(player):
+    """我的招式：平铺显示已解锁招式，详情复用图鉴。"""
+    while True:
+        ui.cls()
+        ui.header('我的招式')
+        choices = [(name, action_id) for action_id, name in player.allactiondict.items()]
+        if not choices:
+            ui.print('尚未解锁任何招式')
+            ui.input([('返回', 'ok')], '')
+            return
+
+        choices.append(('返回', 'Q'))
+        action_id = ui.input(choices, prompt='选择要查看的招式')
+        if action_id == 'Q':
+            return
+
+        ui.cls()
+        ui.header('我的招式')
+        for line in codex.move_lines(action_id):
+            ui.print(line)
+        ui.input([('返回', 'ok')], '')
 
 
 def outing_combat(player):
@@ -8,31 +33,38 @@ def outing_combat(player):
         ui.cls()
         ui.header('出战招式')
         ui.print('你可以在这更换出战招式或合成新的招式')
-        x = ui.input([('更换出战招式', '1'), ('购买新槽位', '2'), ('合成新招式', '3'), ('离开', '4')],
+        x = ui.input([('我的招式', '0'), ('更换出战招式', '1'), ('购买新槽位', '2'), ('合成新招式', '3'), ('离开', '4')],
                      prompt='请选择操作')
-        if x == '1':
+        if x == '0':
+            show_my_actions(player)
+        elif x == '1':
             ui.cls()
             ui.header('更换出战招式')
-            ui.print('当前出战招式：', list(player.actiondict.values()))
-            ui.print('已解锁的招式: ', list(player.allactiondict.values()))
-            ui.print('最多出战招式数：', player.num_of_action)
+            log = ''
+            for slot in range(player.num_of_action):
+                log += f'位置{slot + 1}：{player.actiondict.get(slot, "空缺")}\n'
+
+            ui.print(log)
+            
             ui.print('请选择要更换的出战招式：')
             z_choices = [(str(i), i - 1) for i in range(1, player.num_of_action + 1)] + [('退出', 'Q')]
             z = ui.input(z_choices, prompt='选择要更换的出战招式位置(x对应当前出战招式的第x个位置)')
             if z == 'Q':
                 continue
-        
-            z = int(z)
+
+            ui.cls()
+            current = player.actiondict.get(z, '空缺')
+            ui.print(f'你正在更改位置{z + 1}，原招式是：{current}')
             ui.print('请选择要更换成的招式：')
             new_choices = [(v, k) for k, v in player.allactiondict.items()]
             newaction = ui.input(new_choices, prompt='选择要更换成的招式')
 
-            newaction = int(newaction)
             assert newaction in player.allactiondict.keys()
-            
+            now = action_info[newaction]['name']
+
             player.set_slot(z, newaction)
             ui.print('更换成功！')
-            ui.print('新的出战招式为:', list(player.actiondict.values()))
+            ui.print(f'位置{z + 1}的{current}已更换为{now}')
             ui.input([('返回', 'ok')], '')
             
         elif x == '2':
@@ -112,6 +144,7 @@ def GET_ACTION(name, player, needs, num, text, actions):
             player.shop_info.my_puzzle[name] -= 20
         for action in actions:
             player.unlock_action(action)
+            ui.print(f"你解锁了新的招式: {action_info[action]['name']}")
         if name == '天马':
             ui.print('你现在可以学习技能——天马回收！(天马打到防御上概率变手变成七星)')
             player.skill_info.allskill['天马回收'] = '2'

@@ -39,18 +39,70 @@ def shopping(player, cost, text, success):
     success(player)
 
 
+def shard_sell_price(name):
+    """碎片出售单价：购买价格的 60%，向下取整。"""
+    price = PRICE.get(name, 0)
+    return int(price * 0.6) if price > 0 else 0
+
+
+def sell_shards(player):
+    """出售碎片：先选种类，再选数量。"""
+    while True:
+        ui.cls()
+        ui.header('出售碎片')
+        owned = [
+            (name, num)
+            for name, num in player.shop_info.my_puzzle.items()
+            if num > 0 and shard_sell_price(name) > 0
+        ]
+        if not owned:
+            ui.print('你目前没有可以出售的碎片')
+            ui.input([('返回', 'ok')], '')
+            return
+
+        ui.print('出售单价为购买价格的 60%（向下取整）：')
+        for name, num in owned:
+            ui.print(f'{name}碎片：{num} 个，出售单价 {shard_sell_price(name)} 金币')
+
+        choices = [(f'{name}碎片（{num}个）', name) for name, num in owned]
+        choices.append(('返回', 'Q'))
+        name = ui.input(choices, prompt='选择要出售的碎片')
+        if name == 'Q':
+            return
+
+        unit = shard_sell_price(name)
+        owned_num = player.shop_info.my_puzzle.get(name, 0)
+        text = ui.input_text(f'请输入出售数量（1~{owned_num}）')
+        try:
+            num = int(text)
+            if not 1 <= num <= owned_num:
+                raise ValueError
+        except (TypeError, ValueError):
+            ui.print('输入不合法，请重新输入')
+            time.sleep(1)
+            continue
+
+        total = unit * num
+        player.shop_info.my_puzzle[name] = owned_num - num
+        player.gold += total
+        ui.print(f'出售成功：{name}碎片 {num} 个，单价 {unit} 金币，共获得 {total} 金币')
+        ui.input([('返回', 'ok')], '')
+
+
 def shop(player):
     while True:
         ui.cls()
         ui.header('商店')
-        ui.print('丁波：你可以在这里花费金币购买招式碎片, 在“出战招式”界面可以合成新招式')
+        ui.print('丁波：你可以在这里买卖招式碎片, 在“出战招式”界面可以合成新招式')
         ui.print('丁波: 你问我为什么要收钱? 因为我要在瓦里冲R点')
         ui.print('丁波: 好心告诉你刷新商店小概率会出现流浪商人，他们手上有好东西')
-        x = ui.input([('我的碎片', '3'), ('购买碎片', '1'), ('老虎机', '2'), ('离开', 'Q')], prompt='请选择操作')
+        x = ui.input([('我的碎片', '3'), ('购买碎片', '1'), ('出售碎片', '4'), ('老虎机', '2'), ('离开', 'Q')], prompt='请选择操作')
         if x == '3':
             my_puzzle(player)
         elif x == '1':
            puzzle_shop(player)
+        elif x == '4':
+            sell_shards(player)
         elif x == '2':
             mysterious_activity(player)
         elif x == 'Q':
@@ -95,12 +147,12 @@ def puzzle_shop(player):
             
 
             p = np.random.random()
-            if '魔火残魂1' not in player.Certificate.keys() and '魔火' in player.shop_info.puzzle_list and p < 0.3:
+            if '魔火残魂1' not in player.Certificate.keys() and '魔火' in player.shop_info.puzzle_list and p < 0.1:
                 text = '你很幸运的遇到了流浪商人, 你可以花费100金币购买魔火残魂1'
                 shopping(player, cost = 100, text=text, success=magic_fire1)
 
             p = np.random.random()
-            if p < 0.25 and '魔火' not in player.shop_info.puzzle_list:
+            if p < 0.1 and '魔火' not in player.shop_info.puzzle_list:
                 text = '你很幸运的遇到了流浪商人, 你可以花费80金币向他们打听<神器·魔火>的下落'
                 shopping(player, cost = 80, text=text, success=magic_fire_info)
             
@@ -108,7 +160,6 @@ def puzzle_shop(player):
 
             continue
 
-        x = int(x)
         puzzle = player.shop_info.puzzle_state[x]
         ui.print('请输入购买数量')
         num_to_buy = ui.input_text('请输入购买数量（正整数）')

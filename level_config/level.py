@@ -1,9 +1,69 @@
 from Env import Seven_Stars_Env
-from basic_information import action_info
+from basic_information import action_info, action_ids
+from html import escape
 import time
 import numpy as np
 import ui
 from utils import add
+
+
+BATTLE_GOLD = '#a36a00'
+
+
+def battle_gold(text):
+    """只给战斗实况里的招式名 / 气的数字：加粗并显示为金色。"""
+    return f'<span style="color:{BATTLE_GOLD}; font-weight:700;">{escape(str(text))}</span>'
+
+
+def dragon_break_chance(player, base, use_skill=True):
+    """龙行龘龘的实际触发概率（「神龙护盾」直接相减，降到 0 以下就不会触发）。
+
+    实际概率 = 原概率 - 减益；被「禁用技能」时护盾不生效。
+    """
+    shield = player.skill_info.my_skill.get('神龙护盾')
+    if use_skill and shield:
+        base -= shield['prob']
+    return base
+
+
+def seal_choices(skill, choices):
+    """招式封印：按 prob 触发，随机移除 num 个选项（至少保留 1 个）。
+
+    返回 (处理后的选项列表, 实际封印数量)。
+    """
+    data = skill.get('招式封印')
+    if not data:
+        return choices, 0
+    if np.random.random() > data.get('prob', 0):
+        return choices, 0
+
+    count = min(int(data.get('num', 0)), len(choices) - 1)
+    if count <= 0:
+        return choices, 0
+
+    indexes = np.random.choice(len(choices), count, replace=False)
+    for index in sorted((int(i) for i in indexes), reverse=True):
+        choices.pop(index)
+    return choices, count
+
+
+
+
+def add_shield_choice(player, choices):
+    """
+    神龙护盾：本回合没有小防可选时，补一个等同于小防的选项。
+    """
+    if '神龙护盾' not in player.skill_info.my_skill:
+        return choices
+    if any(label == '神龙护盾' for label, _ in choices):
+        return choices
+    if any(slot == 1 for _, slot in choices):
+        return choices
+    if '小防' in player.actiondict.values():
+        choices.append(('神龙护盾', 1))
+        return choices
+
+    return choices
 
 
 class Level:
@@ -21,76 +81,120 @@ class Level:
         self.env = Seven_Stars_Env()
 
     def fight(self, agent, p, skill = None):
+        """标准战斗入口：开启「战斗实况」面板。
+
+        战斗结束后面板先保留结果，等下一次清屏 / 进入新战斗时收起，
+        这样玩家能看到最后回合和胜负结果。
+        """
+        ui.battle_enter()
+        try:
+            return self._fight(agent, p, skill)
+        except Exception:
+            ui.battle_leave()
+            raise
+
+    def _fight(self, agent, p, skill = None):
         s1, s2, f1, f2 = self.env.reset()
         done = False
         use_skill = True
+        log = ''
+        ui.battle_print(f'战斗开始  ·  对手：{self.name}', end='')
+        round_no = 0
+
         if skill and '禁用技能' in skill.keys():
             use_skill = False
         if skill and '先发制人' in skill.keys():
             self.env.s2 += 1
             ui.print(f'{self.name}使用先发制人, 开局气 +1')
             s1, s2  = self.env.s1, self.env.s2
+
         while not done:
-            
-                    
+            round_no += 1
+
+            choices = [(v, self.player.actionlist[k]) for k, v in self.player.actiondict.items()]
+            if skill and '招式封印' in skill.keys():
+                choices, sealed = seal_choices(skill, choices)
+                if sealed:
+                    log += f'{self.name}使用了招式封印，封印了你{sealed}个技能\n'
+
+            if use_skill and '神龙护盾' in self.player.skill_info.my_skill.keys():
+                choices = add_shield_choice(self.player, choices)
+                if choices[-1][0] == '神龙护盾':
+                    log += '你的小防被封印了，获得神龙护盾(效果等同于小防)\n'
             #==================================================================
-            if skill and '失明诅咒' in skill.keys() and '旌旗' not in self.player.skill_info.my_skill.keys():
-                P = np.random.random()
-                if (P <= skill['失明诅咒']['prob']):
-                    ui.print(f'{self.name}使用了失明诅咒, 你看不到本轮双方的气')
-                else:
-                    ui.print(f'你的气: {s1}, 对手的气：{s2}')
+            hidden = False
+            if skill and '失明诅咒' in skill.keys():
+
+                if ('旌旗' not in self.player.skill_info.my_skill.keys() and np.random.random() <= skill['失明诅咒']['prob']):
+                    log += f'{self.name}使用了失明诅咒, 你看不到本轮双方的气\n'
+                    hidden = True
+
+                elif('strong' in skill['失明诅咒'].keys() and np.random.random() <= skill['失明诅咒']['strong']):
+                    log += f'{self.name}使用了强力失明诅咒, 你看不到本轮双方的气\n'
+                    hidden = True
+
+            if hidden:
+                ui.battle_print(f'你受到了诅咒, 无法得知本轮双方的气', end='')
             else:
-                ui.print(f'你的气: {s1}, 对手的气：{s2}')
+                ui.battle_print(f'你的气: {battle_gold(s1)}    对手的气: {battle_gold(s2)}', end='')
 
             #==================================================================
-            x = ui.input([(v, k) for k, v in self.player.actiondict.items()], prompt='请选择要出的招式')
-            x = int(x)
-            a1 = self.player.actionlist[x]
-            ui.cls()
+            ui.print(log)
+            log = '' 
+            #==================================================================
             
-            a2 = agent.take_action(s2, s1, a1, p, f2, f1)
+            a1 = ui.input(choices, prompt='请选择要出的招式')
             
+            # 出招后清空两块日志，只保留本回合的结算信息
+            ui.round_clear()
+
+            a2, text = agent.take_action(s2, s1, a1, p, f2, f1)
+            if text is not None:
+                log += text + '\n'
             #==================================================================
             if use_skill and '天马回收' in self.player.skill_info.my_skill.keys() and a1 == 6 and (action_info[a2]['type'] == 'hardguard' or a2 == 1):
                 P = np.random.random()
                 if (P <= self.player.skill_info.my_skill['天马回收']['prob']):
                     a1 = 0
-                    ui.print('你使用天马回收，天马变七星')
-                    ui.print()
+                    log += '你使用天马回收，天马变七星\n'
 
             if skill and '龙息回收' in skill.keys() and a2 == 27 and (action_info[a1]['type'] == 'hardguard' or a1 == 1):
                 if np.random.random() <= skill['龙息回收']['prob']:
                     self.env.s2 += 2
-                    ui.print(f'{self.name}使用龙息回收, 返还两口气')
+                    log += f'{self.name}使用龙息回收, 返还两口气\n'
                     s1, s2  = self.env.s1, self.env.s2
             
             if use_skill and a1 == 1 and '忍耐' in self.player.skill_info.my_skill.keys():
                 P = np.random.random()
                 if (P <= self.player.skill_info.my_skill['忍耐']['prob']):
                     self.env.s1 += 1
-                    ui.print('你想得开挺得住, 气 + 1')
-                    ui.print()
+                    log += '你想得开挺得住, 气 + 1\n'
                     s1, s2  = self.env.s1, self.env.s2
             
             #==================================================================
-            ui.print('你使用: ', action_info[a1]['name'], '  |  对手使用：', action_info[a2]['name'])
-            ui.print()
+            ui.battle_print(
+                f'你使用: {battle_gold(action_info[a1]["name"])}    对手使用: {battle_gold(action_info[a2]["name"])}',
+                end=''
+            )
             #==================================================================
 
-            s1, s2, done1, done2, f1, f2 = self.env.step(a1, a2)
+            s1, s2, done1, done2, f1, f2 ,text= self.env.step(a1, a2)
+            if text is not None:
+                ui.print(text, '\n')
             
             if skill and '大狗嚼嚼嚼' in skill.keys() and a1 == 1 and a2 == 9:
                 P = np.random.random()
                 if (P <= skill['大狗嚼嚼嚼']['prob']):
-                    ui.print(f'{self.name}使用了大狗嚼嚼嚼击碎了你的小防')
+                    ui.print(f'{self.name}使用了大狗嚼嚼嚼击碎了你的小防\n')
                     done1, done2 = True, False
                     
             if skill and '龙行龘龘' in skill.keys() and a1 == 1 and (a2 == 19 or a2 == 26):
-                P = np.random.random()
-                if (P <= skill['龙行龘龘']['prob']):
-                    ui.print(f'{self.name}使用了龙行龘龘击碎了你的小防')
-                    done1, done2 = True, False
+                chance = dragon_break_chance(self.player, skill['龙行龘龘']['prob'], use_skill)
+                if chance > 0:
+                    P = np.random.random()
+                    if P <= chance:
+                        ui.print(f'{self.name}使用了龙行龘龘击碎了你的小防\n')
+                        done1, done2 = True, False
             
 
             done = done1 or done2
@@ -98,28 +202,36 @@ class Level:
             #==================================================================
             if not done and skill and '无中生有' in skill.keys():
                 P = np.random.random()
-                if P <= skill['无中生有']['prob']:
+                if a2 != 0 and P <= skill['无中生有']['prob']:
                     self.env.s2 += 1
-                    ui.print(f'{self.name}使用无中生有, 气 +1')
+                    log += f'{self.name}使用无中生有, 气 +1\n'
                     s1, s2  = self.env.s1, self.env.s2
 
                 P = np.random.random()
                 if P <= skill['无中生有'].get('prob_sheep', -1):
                     add(self.env.signal2, 11, 1)
-                    ui.print(f'{self.name}使用无中生有, 羊角印记 +1')
+                    log += f'{self.name}使用无中生有, 羊角印记 +1\n'
 
                 P = np.random.random()
                 if P <= skill['无中生有'].get('triangle', -1):
                     add(self.env.signal2, 17, 1)
-                    ui.print(f'{self.name}使用无中生有, 三角印记 +1')
-            
+                    log += f'{self.name}使用无中生有, 三角印记 +1\n'
 
+                if np.random.random() <= skill['无中生有'].get('green_dragon', -1):
+                    add(self.env.signal2, action_ids['青龙'], 1)
+                    log += f'{self.name}使用无中生有, 青龙印记 +1\n'
+
+                if np.random.random() <= skill['无中生有'].get('red_dragon', -1):
+                    add(self.env.signal2, action_ids['赤龙'], 1)
+                    log += f'{self.name}使用无中生有, 赤龙印记 +1\n'
+
+        ui.battle_print('战斗胜利' if done2 else '战斗失败', end='')
         return done2
     
     def run_level(self):
         for rnd in self.rounds:
-            ui.print(rnd.text)
-            ui.print()
+            ui.print(rnd.text, '\n')
+        
             time.sleep(0.2)
             flag = 0
             if rnd.agent is None:
@@ -142,7 +254,7 @@ class Level:
                 self.player.fail += 1
                 ui.print('挑战失败...')
 
-                if self.player.fail == 100 and '旌旗' not in self.player.skill_info.allskill:
+                if self.player.fail == 200 and '旌旗' not in self.player.skill_info.allskill:
                     time.sleep(1)
                     ui.cls()
                     ui.print('“小娃娃，这里，这里，你看起来有有些迷茫啊”')

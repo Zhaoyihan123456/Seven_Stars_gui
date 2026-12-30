@@ -134,6 +134,7 @@ class PlayerState:
         st.tokens = {str(k): _int(v) for k, v in _dict(raw.get('tokens')).items()}
         st.games = _dict(raw.get('games'))
         st.trials = [str(x) for x in _list(raw.get('trials'))]
+        
         if 'known_skills' in raw:
             st.skills.known = _dict(raw['known_skills'])
         if 'learned_skills' in raw:

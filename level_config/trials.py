@@ -8,7 +8,7 @@ from agent import agent_with_fixed_policy
 import policy
 
 from level_config.spec import (
-    Round, LevelSpec, Reward, Say, Gold, Pass, Shards, first_clear_without,
+    Round, LevelSpec, Reward, Say, Gold, Pass, Shards, first_clear_without, Tokens
 )
 
 
@@ -59,12 +59,10 @@ TRIALS['狗爪试炼'] = LevelSpec(
     rounds=(
         Round('你需要击败拥有狗爪的丁波',
               agent=_ai(policy.policy3), p=0.25,
-              skills={'无中生有': {'prob': 0.15}, '失明诅咒': {'prob': 0.5},
-                      '大狗嚼嚼嚼': {'prob': 0.3}}),
+              skills={'无中生有': {'prob': 0.15}, '失明诅咒': {'prob': 0.5}, '大狗嚼嚼嚼': {'prob': 0.3}}),
         Round('你击败了丁波，但他狗叫自己手感不好要求再战',
               agent=_ai(policy.policy3), p=0.35,
-              skills={'无中生有': {'prob': 0.25}, '失明诅咒': {'prob': 0.8},
-                      '大狗嚼嚼嚼': {'prob': 0.6}}),
+              skills={'无中生有': {'prob': 0.25}, '失明诅咒': {'prob': 0.8}, '大狗嚼嚼嚼': {'prob': 0.6}}),
     ),
     first=Reward((
         Say('你再再次击败了丁波，他输的心服口服'),
@@ -97,12 +95,10 @@ TRIALS['剁试炼'] = LevelSpec(
               skills={'先发制人': {}, '失明诅咒': {'prob': 0.4}}),
         Round('你击败了丁波，但他狗叫自己手感不好要求再战',
               agent=_ai(policy.policy_kinfe), p=0.25,
-              skills={'先发制人': {}, '无中生有': {'prob': 0.15},
-                      '失明诅咒': {'prob': 0.8}}),
+              skills={'先发制人': {}, '无中生有': {'prob': 0.15}, '失明诅咒': {'prob': 0.8}}),
         Round('你再次击败了丁波，但他说这把不算，并禁用了你的技能',
               agent=_ai(policy.policy_kinfe), p=0.3,
-              skills={'先发制人': {}, '禁用技能': {}, '无中生有': {'prob': 0.15},
-                      '失明诅咒': {'prob': 1.1}}),
+              skills={'先发制人': {}, '禁用技能': {}, '无中生有': {'prob': 0.15}, '失明诅咒': {'prob': 1.1}}),
     ),
     first=Reward((
         Say('你再再次击败了丁波，他输的心服口服'),
@@ -124,5 +120,50 @@ TRIALS['剁试炼'] = LevelSpec(
     )),
     intro=('挑战开始！',),
     first_when=first_clear_without('剁凭证'),
+    name='丁波',
+)
+
+# -----------------------------------------------------------------------------
+
+TRIALS['神龙试炼'] = LevelSpec(
+    rounds=(
+        Round('你需要击败有神龙之力加持的丁波',
+              agent=_ai(policy.policy_dragon), p=0,
+              skills={'失明诅咒': {'prob': 0.4}, '龙行龘龘': {'prob': 0.3}, '龙息回收': {'prob': 0.5},
+                      '招式封印': {'prob': 0.3, 'num': 2}}),
+        Round('你击败了丁波，但他狗叫自己手感不好要求再战',
+              agent=_ai(policy.policy_dragon), p=0.25,
+              skills={'无中生有': {'prob': 0.15, 'triangle': 0.2, 'green_dragon': 0.2}, '失明诅咒': {'prob': 0.8, 'strong': 0.2},
+                      '龙行龘龘': {'prob': 0.3}, '龙息回收': {'prob': 0.8},
+                      '招式封印': {'prob': 0.5, 'num': 3}}),
+
+        Round('你再次击败了丁波，但他说这把不算',
+              agent=_ai(policy.policy_dragon), p=0.35,
+              skills={'无中生有': {'prob': 0.2,'triangle': 0.3, 'green_dragon': 0.3, 'red_dragon': 0.2},
+                      '失明诅咒': {'prob': 1.1, 'strong': 0.4},
+                      '龙行龘龘': {'prob': 0.9}, '龙息回收': {'prob': 0.9},
+                      '招式封印': {'prob': 0.6, 'num': 4}}),
+    ),
+    first=Reward((
+        Say('你再再次击败了丁波，他输的心服口服'),
+        Say('******恭喜首通!******'),
+        Say('获得青龙凭证和赤龙凭证!'),
+        Say('获得神龙令4个!'),
+        Say('获得300金币!'),
+        Pass('青龙凭证'),
+        Pass('赤龙凭证'),
+        Gold(300),
+        Tokens('神龙令', 4),
+    )),
+    replay=Reward((
+        Say('你再再次击败了丁波，他输的心服口服'),
+        Say('******恭喜胜利!******'),
+        Say('获得神龙令2个!'),
+        Say('获得100金币!'),
+        Gold(100),
+        Tokens('神龙令', 2),
+    )),
+    intro=('挑战开始！',),
+    first_when=first_clear_without('青龙凭证'),
     name='丁波',
 )

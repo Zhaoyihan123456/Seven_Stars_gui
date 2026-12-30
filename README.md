@@ -1,0 +1,78 @@
+# 七星 · Seven Stars
+
+一款用 **Python + PyQt5** 写的单机策略对战游戏。你需要判断双方的气、招式类型、防御与攻击的克制关系，在主线关卡、试炼与神龙转盘中收集招式、碎片和技能，逐步解锁更强的招式。
+
+## 游戏内容
+
+- 数据驱动的关卡与战斗试炼（`level_config/`）
+- 招式图鉴、技能图鉴、敌方能力图鉴
+- 商店：购买/出售招式碎片、刷新商店、神龙转盘
+- 技能学习与升级
+- 招式碎片合成与出战招式装配
+- v2 存档，兼容旧版 v1 存档
+- PyQt5 图形界面：每个模块有独立主题配色，战斗时分为「战斗实况」和「其他信息」两块
+- 新手教程使用标准战斗流程和 `policy0`
+
+## 运行
+
+环境：Windows + Python 3.11。
+
+```powershell
+conda create -n seven_star python=3.11
+conda activate seven_star
+pip install -r requirements.txt
+python main.py
+```
+
+调试入口：
+
+```powershell
+python main.py --test
+```
+
+## 存档
+
+存档放在项目根目录的 `save_data.json`，关闭窗口时会自动保存。存档已加入 `.gitignore`，不会上传到仓库。
+
+## 测试
+
+```powershell
+python tests/test_ui.py
+python tests/test_skills.py
+python tests/test_abilities.py
+python tests/test_codex.py
+python tests/test_save.py
+python tests/test_shop.py
+python tests/test_outing.py
+python tests/test_bandit.py
+python tools/level_snapshot.py
+```
+
+## 文档
+
+- [玩家与存档](docs/玩家与存档.md)
+- [招式](docs/招式.md)
+- [技能](docs/技能.md)
+- [敌方能力](docs/敌方能力.md)
+- [招式数据结构](docs/招式数据结构.md)
+- [结构评审](docs/结构评审.md)
+
+## 目录结构
+
+```text
+main.py                 游戏入口与主界面
+ui.py                   PyQt5 界面桥、主题与战斗双栏
+Env.py                  战斗结算环境
+basic_information.py    招式数据与基础策略
+policy.py               AI 策略 policy0–policy8
+level_config/           主线关卡、试炼与关卡数据结构
+player/                 玩家状态、兼容门面、存档
+codex.py                图鉴文本
+Shop.py                 商店
+Outing_combat.py        出战招式与合成
+Skill.py                技能学习/升级
+game/                   试炼战斗、小游戏与神龙转盘
+tools/                  关卡快照等开发工具
+tests/                  回归脚本
+docs/                   开发文档
+```

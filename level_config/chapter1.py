@@ -92,7 +92,7 @@ LEVELS[3] = LevelSpec(
     first=Reward((Say('******恭喜首通!******'), Say('获得40金币!'), Say('解锁技能！'),
                   Say('解锁试炼'), Say('(你现在可以在‘技能’界面学习《忍耐》)'),
                   UnlockChallenge('天马试炼'), Advance(), Gold(40),
-                  UnlockMenu('技能', '6'), UnlockMenu('试炼', '7'), Wait(2))),
+                  UnlockMenu('技能', '6'), UnlockMenu('试炼', '7'))),
     replay=Reward((Say('恭喜通关！'), Say('获得20金币!'), Gold(20))),
 )
 
@@ -197,7 +197,7 @@ LEVELS[9] = LevelSpec(
 # -----------------------------------------------------------------------------
 LEVELS[10] = LevelSpec(
     rounds=(
-        Round('丁波： 你接下来要面对的10号AI, 本关概率获得刀柄',
+        Round('丁波： 你接下来要面对10号AI, 本关概率获得刀柄',
               agent=_ai(policy.policy4), p=-1,
               skills={'失明诅咒': {'prob': 0.5}, '无中生有': {'prob': 0.15}}),
         Round('你战胜了10号AI!, \n 10号AI表示不服, 要求再战',

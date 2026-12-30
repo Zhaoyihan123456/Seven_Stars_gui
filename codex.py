@@ -116,7 +116,7 @@ def move_lines(action_id):
 
     cost = info.get('cost', 0)
     if cost < 0:
-        lines.append(f'耗气：{_fmt(cost)}（使用后获得 {_fmt(-cost)} 口气）')
+        lines.append(f'加气：{_fmt(-cost)}')
     else:
         lines.append(f'耗气：{_fmt(cost)}')
 
@@ -211,15 +211,26 @@ SKILL_ENTRIES = (
         'max_level': 3,
         'notes': ('免疫「失明诅咒」',),
     },
+    {
+        'name': '神龙护盾',
+        'unlock': '通关第 15 关后解锁',
+        'trigger': '被动（战斗中始终生效）',
+        'effect': '降低敌方「龙行龘龘」的触发概率（直接相减，结果 ≤ 0 时无法触发）；本回合小防被封印时，额外提供一个等同于小防的「神龙护盾」选项',
+        'base': 0.30,
+        'growth': 0.10,
+        'max_level': 5,
+        'label': '减益',
+        'notes': (),
+    },
 )
 
 
-def _skill_status(player, name):
+def _skill_status(player, name, label):
     learned = player.skill_info.my_skill.get(name)
     if learned:
         return (
             f'状态：已学习 {learned["level"]} 级 / 满级 {learned["maxlevel"]}，'
-            f'当前触发概率 {_percent(learned["prob"])}'
+            f'当前{label} {_percent(learned["prob"])}'
         )
     if name in player.skill_info.allskill:
         return '状态：已解锁，尚未学习（可在「技能」界面学习）'
@@ -229,17 +240,18 @@ def _skill_status(player, name):
 def skill_lines(player, entry):
     """生成一个技能的图鉴文本，并带上玩家当前状态。"""
     max_prob = entry['base'] + entry['growth'] * (entry['max_level'] - 1)
+    label = entry.get('label', '触发概率')
     lines = [
         f'名称：{entry["name"]}',
         f'获取：{entry["unlock"]}',
         f'触发：{entry["trigger"]}',
         f'效果：{entry["effect"]}',
         (
-            f'概率：1 级 {_percent(entry["base"])}，'
+            f'{label}：1 级 {_percent(entry["base"])}，'
             f'每升 1 级 +{_percent(entry["growth"])}，'
             f'满级 {entry["max_level"]} 级 {_percent(max_prob)}'
         ),
-        _skill_status(player, entry['name']),
+        _skill_status(player, entry['name'], label),
     ]
     for note in entry['notes']:
         lines.append(f'备注：{note}')
@@ -260,7 +272,7 @@ ENEMY_ABILITIES = (
         'name': '无中生有',
         'trigger': '每回合结束后（本回合未分胜负时）',
         'effect': '按概率让敌方获得 1 口气',
-        'notes': ('强化版还会凭空获得「羊角」或「三角」印记',),
+        'notes': ('强化版还会凭空获得印记',),
     },
     {
         'name': '失明诅咒',
@@ -289,8 +301,14 @@ ENEMY_ABILITIES = (
     {
         'name': '禁用技能',
         'trigger': '整场战斗',
-        'effect': '你的「忍耐」「天马回收」失效',
+        'effect': '你的技能失效',
         'notes': ('「旌旗」的复活不受影响',),
+    },
+    {
+        'name': '招式封印',
+        'trigger': '每回合开始时',
+        'effect': '按概率随机封印你若干招式，本回合无法选择',
+        'notes': (),
     },
     {
         'name': '变手',

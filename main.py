@@ -2,17 +2,19 @@ import sys
 import time
 import save
 from agent import agent_with_fixed_policy
-from utils import try_with_agent
-from basic_information import basic_policy
+import policy
 from codex import introduce
 from mainline import mainline
 from Smallgame import smallgame
 from Shop import shop
 from Outing_combat import outing_combat
 from Challenge import challenge
-from Skill import skill
+from Skill import skill, sync_skill_unlocks
+from level_config.level import Level
 import ui
 from player.model import Player
+from player.state import PlayerState
+import utils
 
 Player.reporter = ui.status
 
@@ -48,10 +50,14 @@ def Beginner_Tutorial():
     ui.print()
     time.sleep(3)
     ui.print('丁波: 下面开始实战训练吧！')
-    agent = agent_with_fixed_policy(basic_policy)
-    try_with_agent(agent)
+    agent = agent_with_fixed_policy(policy.policy0)
+    tutorial_player = Player(PlayerState())
+    won = Level(tutorial_player, [], lambda: None, name='AI').fight(agent, p=0)
+    if won:
+        ui.print('丁波: 不错，你已经掌握了基本的出招和结算。')
+    else:
+        ui.print('丁波: 输赢不要紧，记住双方的气和招式结算就行。')
     ui.print('丁波: 无论输赢想必你已经知道了战斗的基本模式，那么请开始你的冒险吧！')
-    ui.print('\n\n')
     
 
 def main():
@@ -83,11 +89,13 @@ def main():
 
     _current_player = P1
     while True:
+        sync_skill_unlocks(P1)
         ui.cls()
         ui.header('主界面')
         ui.status(f'金币: {P1.gold}    关卡进度: 第{P1.progress}关')
         choices = [(k, v) for k, v in P1.maindict.items()] + [('退出游戏并存档', 'Q')]
-        ui.print('开始你的冒险吧！')
+        for name, num in P1.Certificate.items():
+            ui.print(f'{name}: {num}')
         x = ui.input(choices, prompt='选择功能')
         if x == 'Q':
             save.save_game(P1)
@@ -106,6 +114,7 @@ def test():
 
     P1 = make_test_player()
     while True:
+        sync_skill_unlocks(P1)
         ui.cls()
         ui.header('主界面 (测试)')
         ui.status(f'金币: {P1.gold}    关卡进度: 第{P1.progress}关')
