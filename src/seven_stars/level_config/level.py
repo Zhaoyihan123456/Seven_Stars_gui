@@ -95,6 +95,7 @@ class Level:
 
     def _fight(self, agent, p, skill = None):
         s1, s2, f1, f2 = self.env.reset()
+        ui.battle_signals(f1, f2)
         done = False
         use_skill = True
         log = ''
@@ -225,6 +226,8 @@ class Level:
                 if np.random.random() <= skill['无中生有'].get('red_dragon', -1):
                     add(self.env.signal2, action_ids['赤龙'], 1)
                     log += f'{self.name}使用无中生有, 赤龙印记 +1\n'
+
+            ui.battle_signals(f1, f2)
 
         ui.battle_print('战斗胜利' if done2 else '战斗失败', end='')
         return done2

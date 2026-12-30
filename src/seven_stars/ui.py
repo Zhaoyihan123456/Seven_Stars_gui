@@ -12,6 +12,7 @@ PyQt5 图形界面桥接层
 - 顶部标题、信息栏、日志、按钮、输入框统一风格。
 """
 import threading
+from html import escape
 from string import Template
 
 from PyQt5.QtCore import QObject, pyqtSignal, QThread, Qt
@@ -19,7 +20,13 @@ from PyQt5.QtGui import QTextBlockFormat, QTextCursor
 from PyQt5.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
     QTextEdit, QPushButton, QLabel, QLineEdit, QFrame, QSizePolicy,
+    QMessageBox,
 )
+from seven_stars.basic_information import action_info
+
+
+BATTLE_MARK_IDS = (11, 17, 19, 22, 26)
+BATTLE_STACK_IDS = (13,)
 
 
 class UI(QObject):
@@ -28,6 +35,7 @@ class UI(QObject):
     append_text = pyqtSignal(str)          # 追加一行文本到日志
     append_battle = pyqtSignal(str)        # 追加一行文本到战斗实况
     set_battle_mode = pyqtSignal(bool)     # 显示/隐藏战斗实况面板
+    set_battle_signals = pyqtSignal(dict, dict)  # 更新双方印记数量
     clear_round = pyqtSignal()             # 清空当前回合的两块日志（保留面板）
     clear_screen = pyqtSignal()            # 清空日志（对应 os.system('cls')）
     set_header = pyqtSignal(str)           # 顶部标题
@@ -61,6 +69,13 @@ class UI(QObject):
     def battle_enter(self):
         """进入战斗：显示战斗实况面板。"""
         self.set_battle_mode.emit(True)
+
+    def battle_signals(self, player_signals, enemy_signals):
+        """更新战斗面板中双方的印记数量。"""
+        self.set_battle_signals.emit(
+            dict(player_signals or {}),
+            dict(enemy_signals or {}),
+        )
 
     def battle_leave(self):
         """离开战斗：隐藏战斗实况面板。"""
@@ -166,6 +181,7 @@ set_on_before_close = ui.set_on_before_close
 battle_print = ui.battle_print
 battle_enter = ui.battle_enter
 battle_leave = ui.battle_leave
+battle_signals = ui.battle_signals
 
 
 # =============================================================================
@@ -281,6 +297,8 @@ class GameWindow(QMainWindow):
         self._worker = None
         self._theme_key = None
         self._battle_on = False
+        self._player_signals = {}
+        self._enemy_signals = {}
         self._build_ui()
         self._connect()
         self._apply_theme('main')
@@ -341,9 +359,20 @@ class GameWindow(QMainWindow):
         battle_layout = QVBoxLayout(self.battle_panel)
         battle_layout.setContentsMargins(12, 10, 12, 12)
         battle_layout.setSpacing(4)
+        battle_header = QHBoxLayout()
+        battle_header.setContentsMargins(0, 0, 0, 0)
+        battle_header.setSpacing(8)
         self.battle_caption = QLabel('⚔  战斗实况 · BATTLE')
         self.battle_caption.setObjectName('battleCaption')
-        battle_layout.addWidget(self.battle_caption)
+        battle_header.addWidget(self.battle_caption)
+        battle_header.addStretch(1)
+        self.signals_button = QPushButton('查看印记')
+        self.signals_button.setObjectName('battleInfoButton')
+        self.signals_button.setMinimumHeight(28)
+        self.signals_button.setCursor(Qt.PointingHandCursor)
+        self.signals_button.setToolTip('查看双方当前的印记数量')
+        battle_header.addWidget(self.signals_button)
+        battle_layout.addLayout(battle_header)
         self.battle_log = QTextEdit()
         self.battle_log.setReadOnly(True)
         self.battle_log.setObjectName('battleLog')
@@ -407,6 +436,7 @@ class GameWindow(QMainWindow):
         ui.append_text.connect(self._on_append)
         ui.append_battle.connect(self._on_battle_append)
         ui.set_battle_mode.connect(self._on_battle_mode)
+        ui.set_battle_signals.connect(self._on_battle_signals)
         ui.clear_round.connect(self._on_round_clear)
         ui.clear_screen.connect(self._on_clear)
         ui.set_header.connect(self._on_header)
@@ -417,6 +447,7 @@ class GameWindow(QMainWindow):
         ui.quit_requested.connect(self.close)
         self.input_ok.clicked.connect(self._on_submit)
         self.input_line.returnPressed.connect(self._on_submit)
+        self.signals_button.clicked.connect(self._on_show_signals)
 
     # ---------------- 主题 ----------------
     def _apply_theme(self, key):
@@ -470,6 +501,8 @@ class GameWindow(QMainWindow):
         self._battle_on = bool(active)
         if self._battle_on:
             self.battle_log.clear()
+            self._player_signals = {}
+            self._enemy_signals = {}
             self.battle_panel.show()
             self.log_caption.setText('✦  其他信息 · LOG')
             self.setWindowTitle(self.BATTLE_TITLE)
@@ -477,6 +510,61 @@ class GameWindow(QMainWindow):
             self.battle_panel.hide()
             self.log_caption.setText('✦  信息 · LOG')
             self.setWindowTitle(self.WINDOW_TITLE)
+
+    def _on_battle_signals(self, player_signals, enemy_signals):
+        self._player_signals = dict(player_signals or {})
+        self._enemy_signals = dict(enemy_signals or {})
+
+    @staticmethod
+    def _mark_name(action_id):
+        try:
+            return action_info[action_id]['name']
+        except (IndexError, KeyError, TypeError):
+            return str(action_id)
+
+    def _signal_rows(self):
+        known = set(BATTLE_MARK_IDS) | set(BATTLE_STACK_IDS)
+        extras = sorted(
+            (set(self._player_signals) | set(self._enemy_signals)) - known
+        )
+        rows = []
+        for action_id in (*BATTLE_MARK_IDS, *BATTLE_STACK_IDS, *extras):
+            name = self._mark_name(action_id)
+            if action_id in BATTLE_STACK_IDS:
+                label = f'{name}层数'
+            else:
+                label = f'{name}印记'
+            rows.append((
+                label,
+                int(self._player_signals.get(action_id, 0)),
+                int(self._enemy_signals.get(action_id, 0)),
+            ))
+        return rows
+
+    def _build_signals_box(self):
+        rows = self._signal_rows()
+        body = ''.join(
+            f'<tr><td>{escape(label)}</td>'
+            f'<td align="center"><b>{player}</b></td>'
+            f'<td align="center"><b>{enemy}</b></td></tr>'
+            for label, player, enemy in rows
+        )
+        html = (
+            '<table cellspacing="0" cellpadding="5">'
+            '<tr><th align="left">印记</th><th align="center">你</th>'
+            '<th align="center">对手</th></tr>'
+            f'{body}</table>'
+        )
+        box = QMessageBox(self)
+        box.setWindowTitle('双方印记')
+        box.setIcon(QMessageBox.Information)
+        box.setTextFormat(Qt.RichText)
+        box.setText(html)
+        box.setStandardButtons(QMessageBox.Ok)
+        return box
+
+    def _on_show_signals(self):
+        self._build_signals_box().exec_()
 
     def _on_choices(self, choices):
         # 清除旧按钮：先隐藏再延迟删除，避免换页瞬间残留/重叠
@@ -623,6 +711,17 @@ QLabel#battleCaption {
     letter-spacing: 2px;
     padding: 2px 4px;
 }
+QPushButton#battleInfoButton {
+    color: #8a2545;
+    background: #fff7f9;
+    border: 1px solid #e8b9c4;
+    border-radius: 9px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+QPushButton#battleInfoButton:hover { background: #fbe8ee; }
+QPushButton#battleInfoButton:pressed { background: #f4d6de; }
 QFrame#battlePanel {
     background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
         stop:0 #fbf4f5, stop:1 #fdf8f9);

@@ -141,6 +141,71 @@ def test_battle_panel_and_theme(app):
     window.close()
 
 
+def test_battle_signals_button_and_dialog(app):
+    window = GameWindow()
+    window.show()
+    window._on_battle_mode(True)
+    assert window.signals_button.text() == '查看印记'
+    assert window.signals_button.objectName() == 'battleInfoButton'
+
+    ui.battle_signals({11: 3, 13: 2}, {17: 1, 19: 4})
+    app.processEvents()
+    assert window._player_signals == {11: 3, 13: 2}
+    assert window._enemy_signals == {17: 1, 19: 4}
+
+    rows = {label: (player, enemy) for label, player, enemy in window._signal_rows()}
+    assert rows['羊角印记'] == (3, 0)
+    assert rows['三角印记'] == (0, 1)
+    assert rows['青龙印记'] == (0, 4)
+    assert rows['剁层数'] == (2, 0)
+
+    box = window._build_signals_box()
+    text = box.text()
+    assert '羊角印记' in text
+    assert '三角印记' in text
+    assert '剁层数' in text
+    assert '对手' in text
+    box.close()
+    box.deleteLater()
+
+    opened = []
+
+    class DummyBox:
+        def exec_(self):
+            opened.append(True)
+
+    original = window._build_signals_box
+    window._build_signals_box = lambda: DummyBox()
+    window.signals_button.click()
+    assert opened
+    window._build_signals_box = original
+    window.close()
+
+
+def test_level_publishes_signal_marks(app):
+    calls = []
+    original_signals = ui.battle_signals
+    original_input = ui.input
+    ui.battle_signals = lambda player, enemy: calls.append((dict(player), dict(enemy)))
+    inputs = [1, 2]  # 小防，然后 0 气光波结束战斗
+    ui.input = lambda choices, prompt='': inputs.pop(0)
+
+    class Agent:
+        def take_action(self, *args):
+            return 17, None  # 三角，会获得三角印记
+
+    try:
+        Level(Player(PlayerState()), [], lambda: None).fight(Agent(), p=0)
+    finally:
+        ui.battle_signals = original_signals
+        ui.input = original_input
+    app.processEvents()
+
+    assert inputs == []
+    assert calls and calls[0] == ({}, {})
+    assert any(enemy.get(17) == 1 for _, enemy in calls)
+
+
 def test_tutorial_uses_standard_battle(app):
     from seven_stars import main
 
@@ -177,8 +242,10 @@ def main():
     for test in (test_theme_mapping,):
         test()
     test_battle_panel_and_theme(app)
+    test_battle_signals_button_and_dialog(app)
+    test_level_publishes_signal_marks(app)
     test_tutorial_uses_standard_battle(app)
-    print('UI TESTS OK: 主题 / 战斗双栏 / 回合清屏 / 新手教程标准战斗')
+    print('UI TESTS OK: 主题 / 战斗双栏 / 回合清屏 / 印记弹窗 / 新手教程标准战斗')
     return 0
 
 
