@@ -35,6 +35,14 @@ def test_profiles_and_spelling():
         assert text is None or '出战招式' not in text
 
 
+def test_series_profiles_use_series_attacks():
+    for name, actions in policy.POLICY_ACTIONS.items():
+        if name == 'policy0':
+            assert 2 in actions and 4 in actions
+        else:
+            assert 2 not in actions and 4 not in actions, name
+
+
 def test_both_sides_no_qi_uses_energy():
     for probability in (0, 1):
         for _ in range(10):
@@ -83,9 +91,34 @@ def test_not_fully_deterministic():
     seen = set()
     np.random.seed(123)
     for _ in range(80):
-        action, _ = policy.policy3(1, 0, 0, 1, {}, {}, (0, 1, 2, 3, 4, 5))
+        action, _ = policy.policy3(3, 0, 0, 1, {}, {}, (0, 1, 2, 3, 4, 5))
         seen.add(action)
-    assert {2, 9} <= seen  # 两者都是对七星必胜的攻击，随机挑一个
+    assert len(seen) > 1
+    assert seen <= {3, 9, 10}  # 都是对七星必胜的攻击，随机挑一个
+
+
+def test_small_guard_vs_hardguard_dominance():
+    # 玩家只有 1 气且没有剁：羊角不会输给任何可支付招式，还额外获得羊角印记，
+    # 因此应稳定选择羊角而不是小防。
+    for _ in range(20):
+        action, text = policy.policy4(0, 1, 0, -1, {}, {}, (0, 1, 2, 3, 4, 5))
+        assert action == 11
+        assert text is None
+
+    # 玩家带上剁后，1 气的剁就能击破羊角；此时小防才是安全选择。
+    for _ in range(20):
+        action, _ = policy.policy4(0, 1, 0, -1, {}, {}, (0, 1, 2, 3, 4, 5, 13))
+        assert action == 1
+
+    # 三角同理；玩家没有光波/青龙/神龙摆尾/猛牛青龙斩时，三角优于小防。
+    for _ in range(20):
+        action, _ = policy.policy6(0, 1, 0, -1, {}, {}, (0, 1, 6))
+        assert action == 17
+
+    # 玩家有光波时，三角会被光波击破；此时小防才是安全选择。
+    for _ in range(20):
+        action, _ = policy.policy6(0, 1, 0, -1, {}, {}, (0, 1, 2, 6))
+        assert action == 1
 
 
 def test_no_loadout_broadcast():
@@ -164,6 +197,7 @@ def test_backup_exists():
 def main():
     for test in (
         test_profiles_and_spelling,
+        test_series_profiles_use_series_attacks,
         test_both_sides_no_qi_uses_energy,
         test_immediate_win_is_taken_when_reading,
         test_immediate_win_is_taken_without_reading,
@@ -171,6 +205,7 @@ def main():
         test_guard_drain_kill,
         test_higher_energy_gain_preferred,
         test_not_fully_deterministic,
+        test_small_guard_vs_hardguard_dominance,
         test_no_loadout_broadcast,
         test_loadout_changes_choice_without_broadcast,
         test_change_probability_changes_nonterminal_choice,
@@ -178,7 +213,7 @@ def main():
         test_backup_exists,
     ):
         test()
-    print('POLICY TESTS OK: 策略表 / 读招 / 预测 / 保命 / 加气 / 概率分布 / 招式传递')
+    print('POLICY TESTS OK: 策略表 / 读招 / 预测 / 保命 / 加气 / 支配过滤 / 概率分布 / 招式传递')
 
 
 if __name__ == '__main__':

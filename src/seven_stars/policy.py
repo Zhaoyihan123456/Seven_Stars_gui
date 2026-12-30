@@ -6,7 +6,8 @@
 2. 本回合的立即胜负不赌概率；能赢就赢，能不死就不死；
 3. 非立即胜负时按概率 P 读招：知道玩家本回合的招式就按真实结果评估，
    否则按玩家已装备且当前可支付的招式做期望评估；
-4. 剩余情况只在得分接近的招式中按概率抽取。
+4. 随机前移除被其他招式全面压制的动作（例如安全时羊角优于小防）；
+5. 剩余情况只在得分接近的招式中按概率抽取。
 """
 from __future__ import annotations
 
@@ -19,22 +20,24 @@ from seven_stars.basic_information import action_ids, action_info
 
 
 BASE_ACTIONS = (0, 1, 2, 3, 4, 5)
+# 系列策略保留基础招式 0/1/3/5；光波(2)和点金手(4)会被同费用的系列攻击替代。
+SERIES_CORE_ACTIONS = (0, 1, 3, 5)
 
-# 每个 policy 的招式集合：基础五招（含七星/小防）+ 该系列额外招式。
+# 每个 policy 的招式集合：基础招式 + 该系列招式。
 POLICY_ACTIONS = {
     'policy0': BASE_ACTIONS,
-    'policy1': BASE_ACTIONS + (6, 7, 8),
-    'policy2': BASE_ACTIONS + (6, 7, 8),
-    'policy_sky_horse': BASE_ACTIONS + (6, 7, 8),
-    'policy3': BASE_ACTIONS + (8, 9, 10),
-    'policy4': BASE_ACTIONS + (8, 9, 10, 11, 12),
-    'policy_knife': BASE_ACTIONS + (8, 9, 13, 14),
-    'policy5': BASE_ACTIONS + (8, 19, 20),
-    'policy6': BASE_ACTIONS + (8, 17, 18, 19, 20),
-    'policy7': BASE_ACTIONS + (8, 20, 26, 27),
-    'policy8': BASE_ACTIONS + (8, 17, 18, 20, 26, 27),
-    'policy_dragon': BASE_ACTIONS + (8, 17, 18, 19, 20, 26, 27, 28),
-    'policy9': BASE_ACTIONS + (8, 17, 18, 20, 26, 27),
+    'policy1': SERIES_CORE_ACTIONS + (6, 7, 8),
+    'policy2': SERIES_CORE_ACTIONS + (6, 7, 8),
+    'policy_sky_horse': SERIES_CORE_ACTIONS + (6, 7, 8),
+    'policy3': SERIES_CORE_ACTIONS + (8, 9, 10),
+    'policy4': SERIES_CORE_ACTIONS + (8, 9, 10, 11, 12),
+    'policy_knife': SERIES_CORE_ACTIONS + (8, 9, 13, 14),
+    'policy5': SERIES_CORE_ACTIONS + (8, 19, 20),
+    'policy6': SERIES_CORE_ACTIONS + (8, 17, 18, 19, 20),
+    'policy7': SERIES_CORE_ACTIONS + (8, 20, 26, 27),
+    'policy8': SERIES_CORE_ACTIONS + (8, 17, 18, 20, 26, 27),
+    'policy_dragon': SERIES_CORE_ACTIONS + (8, 17, 18, 19, 20, 26, 27, 28),
+    'policy9': SERIES_CORE_ACTIONS + (8, 17, 18, 20, 26, 27),
 }
 
 VALID_ACTION_IDS = frozenset(action_ids.values())
@@ -88,6 +91,7 @@ class RankedAction:
     action: int
     tier: int
     score: float
+    outcome_scores: tuple[float, ...]
 
 
 def _normalize_loadout(actions) -> frozenset[int]:
@@ -198,6 +202,7 @@ def _rank_actions(candidates, context, player_actions, read_mode):
             _play_round(ai_action, player_action, context)
             for player_action in player_actions
         ]
+        outcome_scores = tuple(_outcome_score(outcome) for outcome in outcomes)
         if read_mode:
             outcome = outcomes[0]
             if outcome.kind == RESULT_WIN:
@@ -215,14 +220,53 @@ def _rank_actions(candidates, context, player_actions, read_mode):
             else:
                 tier = TIER_RISKY
             score = sum(_outcome_score(outcome) for outcome in outcomes) / len(outcomes)
-        results.append(RankedAction(action=ai_action, tier=tier, score=score))
+        results.append(
+            RankedAction(
+                action=ai_action,
+                tier=tier,
+                score=score,
+                outcome_scores=outcome_scores,
+            )
+        )
     results.sort(key=lambda item: (-item.tier, -item.score, item.action))
     return results
 
 
-def _choose_from_ranking(ranking):
+def _dominates(better, worse):
+    """按所有玩家可能出招的结果比较，better 是否全面不差且至少一项更好。"""
+    if len(better.outcome_scores) != len(worse.outcome_scores):
+        return False
+    return (
+        all(a >= b for a, b in zip(better.outcome_scores, worse.outcome_scores))
+        and any(a > b for a, b in zip(better.outcome_scores, worse.outcome_scores))
+    )
+
+
+def _prune_dominated(pool):
+    kept = []
+    for candidate in pool:
+        if any(
+            other.action != candidate.action and _dominates(other, candidate)
+            for other in pool
+        ):
+            continue
+        kept.append(candidate)
+    return kept or pool
+
+
+def _top_pool(ranking):
     top_tier = ranking[0].tier
     pool = [item for item in ranking if item.tier == top_tier]
+    return top_tier, _prune_dominated(pool)
+
+
+def _best_action(ranking):
+    _, pool = _top_pool(ranking)
+    return pool[0].action
+
+
+def _choose_from_ranking(ranking):
+    top_tier, pool = _top_pool(ranking)
     if top_tier == TIER_WIN:
         return int(np.random.choice([item.action for item in pool]))
 
@@ -268,7 +312,7 @@ def _decide(actions, context):
         candidates, context, [context.player_action], read_mode=True,
     )
     read = context.change_prob > 0 and np.random.random() <= context.change_prob
-    base_action = prediction[0].action
+    base_action = _best_action(prediction)
 
     # 立即胜负不赌概率：能赢就赢，能不死就不死。
     if current[0].tier == TIER_WIN:
