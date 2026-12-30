@@ -7,7 +7,8 @@
 3. 非立即胜负时按概率 P 读招：知道玩家本回合的招式就按真实结果评估，
    否则按玩家已装备且当前可支付的招式做期望评估；
 4. 随机前移除被其他招式全面压制的动作（例如安全时羊角优于小防）；
-5. 剩余情况只在得分接近的招式中按概率抽取。
+5. 非读招时，再以很低概率从“未被支配但不在正常候选窗口”的招式中探索一次；
+6. 剩余情况只在得分接近的招式中按概率抽取。
 """
 from __future__ import annotations
 
@@ -60,6 +61,9 @@ ENEMY_SIGNAL_WEIGHT = 0.04
 # 得分差超过窗口的招式不再参与随机；窗口内的招式用 softmax 取样。
 SCORE_WINDOW = 1.0
 SOFTMAX_TEMPERATURE = 0.5
+# 非读招时，以很低概率从“未被支配但不在正常候选窗口”的招式中抽一个，
+# 避免 AI 因为过度求稳而永远只有固定几种出招。
+EXPLORATION_RATE = 0.05
 
 
 @dataclass(frozen=True)
@@ -265,20 +269,43 @@ def _best_action(ranking):
     return pool[0].action
 
 
-def _choose_from_ranking(ranking):
+def _selection_pool(ranking):
     top_tier, pool = _top_pool(ranking)
     if top_tier == TIER_WIN:
-        return int(np.random.choice([item.action for item in pool]))
+        return top_tier, pool
 
     best = pool[0].score
     pool = [item for item in pool if item.score >= best - SCORE_WINDOW]
+    return top_tier, pool
+
+
+def _choose_from_ranking(ranking):
+    top_tier, pool = _selection_pool(ranking)
+    if top_tier == TIER_WIN:
+        return int(np.random.choice([item.action for item in pool]))
+
     if len(pool) == 1:
         return pool[0].action
 
     scores = np.array([item.score for item in pool], dtype=float)
+    best = pool[0].score
     weights = np.exp((scores - best) / SOFTMAX_TEMPERATURE)
     weights /= weights.sum()
     return int(np.random.choice([item.action for item in pool], p=weights))
+
+
+def _choose_prediction(ranking):
+    """非读招决策；偶尔从非支配但正常窗口外的招式中随机一次。"""
+    top_tier, pool = _selection_pool(ranking)
+    if top_tier != TIER_WIN:
+        normal_actions = {item.action for item in pool}
+        dark_horses = [
+            item for item in _prune_dominated(ranking)
+            if item.action not in normal_actions
+        ]
+        if dark_horses and np.random.random() < EXPLORATION_RATE:
+            return int(np.random.choice([item.action for item in dark_horses]))
+    return _choose_from_ranking(ranking)
 
 
 def _change_text(base_action, action):
@@ -331,11 +358,12 @@ def _decide(actions, context):
             ranking = [
                 item for item in current if item.action in allowed
             ]
+            action = _choose_from_ranking(ranking)
         else:
             ranking = _rank_actions(
                 allowed, context, prediction_actions, read_mode=False,
             )
-        action = _choose_from_ranking(ranking)
+            action = _choose_prediction(ranking)
 
     # 只有真正读招且动作与预判方案不同时才播报“变手”。
     text = None
