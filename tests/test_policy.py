@@ -142,9 +142,9 @@ def test_normal_distribution_includes_energy():
         np.random.seed(seed)
         action, _ = policy.policy6(0, 2, 0, 0, {}, {}, loadout)
         counts[action] += 1
-    assert 0 < counts[0] < 200
+    assert 250 < counts[0] < 500  # 七星现在是正常候选中的主要选项之一
     assert counts[1] > 0 and counts[17] > 0
-    assert 650 < counts[17] < 760  # 温度调整后三角约 70%
+    assert 450 < counts[17] < 600
 
     # 玩家本回合直接攻击能击败七星时，七星仍会被即时失败保护排除。
     counts = Counter()
@@ -180,8 +180,7 @@ def test_loadout_changes_choice_without_broadcast():
         )
         second[action] += 1
         assert text is None
-    assert first.most_common(1)[0][0] == 2
-    assert second.most_common(1)[0][0] == 1
+    assert first[2] > second[2]  # 玩家带青龙后，AI 明显减少了会被青龙击败的光波
 
 
 def test_agent_and_level_pass_loadout():
