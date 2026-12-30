@@ -24,6 +24,8 @@ pip install -r requirements.txt
 python main.py
 ```
 
+推荐在 VS Code 里运行根目录的 `main.py`。`src/seven_stars/main.py` 也做了兼容，可以直接右键运行，它会自动把 `src/` 加入模块搜索路径。
+
 也可以安装成包后从任意目录启动：
 
 ```powershell

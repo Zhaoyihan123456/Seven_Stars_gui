@@ -1,5 +1,12 @@
 import sys
 import time
+from pathlib import Path
+
+# 允许在 VS Code 里直接右键运行 src/seven_stars/main.py：
+# 直接运行脚本时 sys.path[0] 是包目录，需要补上 src/ 才能 import seven_stars。
+if __package__ in (None, ''):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from seven_stars import save
 from seven_stars.agent import agent_with_fixed_policy
 from seven_stars import policy
@@ -94,8 +101,6 @@ def main():
         ui.header('主界面')
         ui.status(f'金币: {P1.gold}    关卡进度: 第{P1.progress}关')
         choices = [(k, v) for k, v in P1.maindict.items()] + [('退出游戏并存档', 'Q')]
-        for name, num in P1.Certificate.items():
-            ui.print(f'{name}: {num}')
         x = ui.input(choices, prompt='选择功能')
         if x == 'Q':
             save.save_game(P1)
