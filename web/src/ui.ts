@@ -74,10 +74,6 @@ function resolveTheme(title: string): string {
   return 'main';
 }
 
-function asArray<T>(value: T[] | readonly T[]): T[] {
-  return Array.isArray(value) ? [...value] : [...value];
-}
-
 export function sleep(seconds: number): Promise<void> {
   const querySpeed = Number(new URLSearchParams(window.location.search).get('speed'));
   const speed = Number.isFinite(querySpeed) && querySpeed > 0 ? Math.min(querySpeed, 4) : 0.4;
@@ -351,9 +347,3 @@ export class GameUI {
 }
 
 export const ui = new GameUI();
-
-export function choiceList<T extends ChoiceValue>(
-  pairs: readonly [string, T][],
-): [string, T][] {
-  return asArray(pairs);
-}

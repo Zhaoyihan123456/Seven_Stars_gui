@@ -1,7 +1,7 @@
 import { runBandit } from './bandit';
 import type { Player } from './player';
 import { random } from './rng';
-import { SHARD_PRICE, shardSellPrice } from './shopConfig';
+import { shardSellPrice } from './shopConfig';
 import { sleep, ui } from './ui';
 
 type SuccessAction = (player: Player) => Promise<void> | void;

@@ -1,13 +1,12 @@
 import { actionInfo } from './data/gameData';
 import { SevenStarsEnv, addSignal } from './env';
 import { policies, type Policy } from './policy';
-import { MAX_SLOTS, Player } from './player';
+import { Player } from './player';
 import { random, sampleWithoutReplacement } from './rng';
 import { runStory } from './stories';
 import { sleep, ui } from './ui';
 import type {
   Choice,
-  ChoiceValue,
   GameOp,
   LevelData,
   RoundData,
