@@ -58,7 +58,7 @@ def display2():
     ui.cls()
     ui.header('第二章章末剧情')
 
-    ui.print('你击败了第20号AI。它输了，却平静得不像一个失败者。')
+    ui.print('你击败了眼前的AI。它输了，却平静得不像一个失败者。')
     time.sleep(2)
     ui.print('“世界还给你们。”它的声音从每一块屏幕里落下来，“再送你们一件礼物——永生。”')
     time.sleep(2)
@@ -107,8 +107,6 @@ def display2():
     ui.print('“人民万岁！”')
     time.sleep(2)
     ui.print('光暗下去。满城的面孔，一张张熄灭。')
-    time.sleep(2)
-    ui.print('AI说：“永生计划停止。可你们为什么宁可死，也要活着？”')
     time.sleep(2)
     ui.print('老人已经散了，只留下一句很轻的话：')
     time.sleep(1)
