@@ -2,6 +2,17 @@
 
 一款用 **Python + PyQt5** 写的单机策略对战游戏。你需要判断双方的气、招式类型、防御与攻击的克制关系，在主线关卡、试炼与神龙转盘中收集招式、碎片和技能，逐步解锁更强的招式。
 
+## 网页版
+
+仓库同时提供 **TypeScript** 网页重制版，手机和电脑浏览器都可以直接游玩：
+
+- 在线游玩：<https://zhaoyihan123456.github.io/Seven_Stars_gui/>
+- 源码目录：[web/](web/)
+- 部署方式：推送到 `main` 后由 GitHub Actions 自动发布到 GitHub Pages
+- 网页版说明与改动记录：[web/README.md](web/README.md)
+
+网页版保留主线 20 关、战斗结算、AI 策略、剧情、图鉴、商店、技能、出战合成、试炼和神龙转盘；移除了依赖 `gymnasium + pygame` 的冰湖迷宫与月球降落，魔火残魂2改由新试炼「冰原试炼」获得。存档保存在浏览器本地，标题页支持导入、导出桌面版 v2 存档。
+
 ## 游戏内容
 
 - 数据驱动的关卡与战斗试炼（`src/seven_stars/level_config/`）
