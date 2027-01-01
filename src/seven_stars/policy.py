@@ -3,9 +3,10 @@
 每个 policy 只由一组可用招式描述；具体出招交给同一个决策器：
 1. 用 Env 的结算规则模拟每个候选招式，因此费用不足、印记不足、被硬防克制、
    被魔火/三昧真火击穿、能量被攻击击败、攻击伤害比拼等都会自然计入；
-2. 本回合的立即胜负不赌概率；能赢就赢，能不死就不死；
-3. 非立即胜负时按概率 P 读招：知道玩家本回合的招式就按真实结果评估，
-   否则按玩家已装备且当前可支付的招式做期望评估；
+2. 只有触发读招时，才能看到玩家本回合的实际出招并据此判断立即胜负；
+   未触发读招时，只知道双方的气、印记和玩家已装备的招式；
+3. 未读招时，按玩家已装备且当前可支付的招式做期望评估，不读取玩家本回合
+   实际出了什么；
 4. 随机前移除被其他招式全面压制的动作（例如安全时羊角优于小防）；
 5. 其余未被支配的招式进入同一个 softmax 分布；气/印记与终局分数按同一
    量级评估，因此有风险但能加气的七星仍会以低概率正常出现。
@@ -52,7 +53,7 @@ TIER_RISKY = 0
 
 # 站位评分：自己气越多越好，对手气越少越好；印记作为未来招式的潜在价值。
 # 终局胜负仍按重要结果计分，但与气/印记保持同一量级，避免低风险招被直接排除；
-# 当前回合的立即胜负仍由单独的分层逻辑处理。
+# 读招命中时，当前回合的实际胜负由分层逻辑处理；未读招时只看预测。
 WIN_SCORE = 6.5
 LOSS_SCORE = -6.5
 OWN_QI_WEIGHT = 4.0
@@ -313,35 +314,33 @@ def _decide(actions, context):
     candidates = _candidate_actions(actions, context)
     prediction_actions = _player_actions(context)
     prediction = _rank_actions(candidates, context, prediction_actions, read_mode=False)
-    current = _rank_actions(
-        candidates, context, [context.player_action], read_mode=True,
-    )
     read = context.change_prob > 0 and np.random.random() <= context.change_prob
     base_action = _best_action(prediction)
 
-    # 立即胜负不赌概率：能赢就赢，能不死就不死。
-    if current[0].tier == TIER_WIN:
-        winning = [
-            item.action for item in current if item.tier == TIER_WIN
-        ]
-        action = int(np.random.choice(winning))
-    else:
-        if current[0].tier == TIER_SAFE:
-            allowed = [
-                item.action for item in current if item.tier != TIER_RISKY
+    if read:
+        current = _rank_actions(
+            candidates, context, [context.player_action], read_mode=True,
+        )
+        # 读招命中后，本回合的实际胜负已经确定：能赢就赢，能不死就不死。
+        if current[0].tier == TIER_WIN:
+            winning = [
+                item.action for item in current if item.tier == TIER_WIN
             ]
+            action = int(np.random.choice(winning))
         else:
-            allowed = [item.action for item in current]
-        if read:
+            if current[0].tier == TIER_SAFE:
+                allowed = [
+                    item.action for item in current if item.tier != TIER_RISKY
+                ]
+            else:
+                allowed = [item.action for item in current]
             ranking = [
                 item for item in current if item.action in allowed
             ]
             action = _choose_action(ranking)
-        else:
-            ranking = _rank_actions(
-                allowed, context, prediction_actions, read_mode=False,
-            )
-            action = _choose_action(ranking)
+    else:
+        # 未读招：不能读取玩家本回合的实际出招，只使用预测分布。
+        action = _choose_action(prediction)
 
     # 只有真正读招且动作与预判方案不同时才播报“变手”。
     text = None

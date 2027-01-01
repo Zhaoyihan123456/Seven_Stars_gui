@@ -61,10 +61,13 @@ def test_immediate_win_is_taken_when_reading():
         assert action == 2  # 光波击败玩家的七星（能量）
 
 
-def test_immediate_win_is_taken_without_reading():
-    for _ in range(20):
-        action, _ = policy.policy0(1, 0, 0, 0, {}, {}, (0, 1, 2, 3, 4, 5))
-        assert action == 2
+def test_without_reading_does_not_see_current_action():
+    for seed in range(200):
+        np.random.seed(seed)
+        first, _ = policy.policy0(1, 0, 0, 0, {}, {}, (0, 1, 2, 3, 4, 5))
+        np.random.seed(seed)
+        second, _ = policy.policy0(1, 0, 2, 0, {}, {}, (0, 1, 2, 3, 4, 5))
+        assert first == second
 
 
 def test_guaranteed_win_is_taken_without_reading():
@@ -146,11 +149,19 @@ def test_normal_distribution_includes_energy():
     assert counts[1] > 0 and counts[17] > 0
     assert 450 < counts[17] < 600
 
-    # 玩家本回合直接攻击能击败七星时，七星仍会被即时失败保护排除。
+    # 未读招时不能读取玩家本回合的实际攻击，七星仍按预测分布出现。
     counts = Counter()
     for seed in range(300):
         np.random.seed(seed)
         action, _ = policy.policy6(0, 2, 6, 0, {}, {}, (0, 1, 2, 3, 4, 5))
+        counts[action] += 1
+    assert counts[0] > 0
+
+    # 读招命中且玩家本回合直接攻击能击败七星时，七星会被即时失败保护排除。
+    counts = Counter()
+    for seed in range(300):
+        np.random.seed(seed)
+        action, _ = policy.policy6(0, 2, 6, 1, {}, {}, (0, 1, 2, 3, 4, 5))
         counts[action] += 1
     assert counts[0] == 0
 
@@ -232,7 +243,7 @@ def main():
         test_series_profiles_use_series_attacks,
         test_both_sides_no_qi_uses_energy,
         test_immediate_win_is_taken_when_reading,
-        test_immediate_win_is_taken_without_reading,
+        test_without_reading_does_not_see_current_action,
         test_guaranteed_win_is_taken_without_reading,
         test_guard_drain_kill,
         test_higher_energy_gain_preferred,
@@ -245,7 +256,7 @@ def main():
         test_backup_exists,
     ):
         test()
-    print('POLICY TESTS OK: 策略表 / 读招 / 预测 / 保命 / 加气 / 支配过滤 / 正常概率分布 / 招式传递')
+    print('POLICY TESTS OK: 策略表 / 读招 / 未读不读取当前出招 / 保命 / 加气 / 支配过滤 / 正常概率分布 / 招式传递')
 
 
 if __name__ == '__main__':

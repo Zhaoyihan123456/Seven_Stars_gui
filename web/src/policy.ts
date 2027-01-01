@@ -304,29 +304,25 @@ function decide(actions: readonly number[], context: BattleContext): [number, st
   const candidates = candidateActions(actions, context);
   const predictionActions = playerActions(context);
   const prediction = rankActions(candidates, context, predictionActions, false);
-  const current = rankActions(candidates, context, [context.playerAction], true);
   const read = context.changeProb > 0 && random() <= context.changeProb;
   const baseAction = bestAction(prediction);
   let action: number;
 
-  if (current[0].tier === TIER_WIN) {
-    action = choice(current.filter((item) => item.tier === TIER_WIN).map((item) => item.action));
-  } else {
-    const allowed = current[0].tier === TIER_SAFE
-      ? current.filter((item) => item.tier !== TIER_RISKY).map((item) => item.action)
-      : current.map((item) => item.action);
-    if (read) {
+  if (read) {
+    const current = rankActions(candidates, context, [context.playerAction], true);
+    if (current[0].tier === TIER_WIN) {
+      action = choice(
+        current.filter((item) => item.tier === TIER_WIN).map((item) => item.action),
+      );
+    } else {
+      const allowed = current[0].tier === TIER_SAFE
+        ? current.filter((item) => item.tier !== TIER_RISKY).map((item) => item.action)
+        : current.map((item) => item.action);
       const ranking = current.filter((item) => allowed.includes(item.action));
       action = chooseAction(ranking);
-    } else {
-      const ranking = rankActions(
-        allowed,
-        context,
-        predictionActions,
-        false,
-      );
-      action = chooseAction(ranking);
     }
+  } else {
+    action = chooseAction(prediction);
   }
 
   let text: string | null = null;

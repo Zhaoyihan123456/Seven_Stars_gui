@@ -3,9 +3,19 @@ import { policies } from './policy';
 import { setSeed } from './rng';
 
 describe('AI policy', () => {
-  it('能本回合立即击败七星时会选择光波', () => {
-    const action = policies.policy0(1, 0, 0, 0, {}, {}, [0, 1, 2, 3, 4, 5])[0];
+  it('读招命中且能立即击败七星时会选择光波', () => {
+    const action = policies.policy0(1, 0, 0, 1, {}, {}, [0, 1, 2, 3, 4, 5])[0];
     expect(action).toBe(2);
+  });
+
+  it('未读招时不受玩家本回合实际出招影响', () => {
+    for (let seed = 1; seed <= 200; seed += 1) {
+      setSeed(seed);
+      const first = policies.policy0(1, 0, 0, 0, {}, {}, [0, 1, 2, 3, 4, 5])[0];
+      setSeed(seed);
+      const second = policies.policy0(1, 0, 2, 0, {}, {}, [0, 1, 2, 3, 4, 5])[0];
+      expect(first).toBe(second);
+    }
   });
 
   it('没有小防时小防不再出现', () => {
