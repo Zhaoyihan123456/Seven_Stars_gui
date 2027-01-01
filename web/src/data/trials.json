@@ -1,0 +1,453 @@
+{
+  "天马试炼": {
+    "name": "AI",
+    "intro": [
+      "挑战开始！"
+    ],
+    "rounds": [
+      {
+        "text": "你需要击败拥有天马的丁波，他的变手出神入化，可不像那些AI一样好对付(他可以在七星和天马之间自由切换)",
+        "policy": "policy_sky_horse",
+        "p": -1,
+        "skills": null
+      },
+      {
+        "text": "你击败了丁波，但他狗叫自己手感不好要求再战",
+        "policy": "policy_sky_horse",
+        "p": 0.25,
+        "skills": null
+      },
+      {
+        "text": "你再次击败了丁波，但他说你变手，这把不算",
+        "policy": "policy_sky_horse",
+        "p": 0.3,
+        "skills": null
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "你再再次击败了丁波，他输的心服口服"
+      },
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得天马凭证!"
+      },
+      {
+        "type": "say",
+        "text": "获得天马碎片5个!"
+      },
+      {
+        "type": "say",
+        "text": "获得40金币!"
+      },
+      {
+        "type": "pass",
+        "name": "天马凭证"
+      },
+      {
+        "type": "gold",
+        "amount": 40
+      },
+      {
+        "type": "shards",
+        "name": "天马",
+        "amount": 5
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "你再再次击败了丁波，他输的心服口服"
+      },
+      {
+        "type": "say",
+        "text": "******恭喜胜利!******"
+      },
+      {
+        "type": "say",
+        "text": "获得天马碎片3个!"
+      },
+      {
+        "type": "say",
+        "text": "获得25金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 25
+      },
+      {
+        "type": "shards",
+        "name": "天马",
+        "amount": 3
+      }
+    ],
+    "firstPass": "天马凭证"
+  },
+  "狗爪试炼": {
+    "name": "丁波",
+    "intro": [
+      "挑战开始！"
+    ],
+    "rounds": [
+      {
+        "text": "你需要击败拥有狗爪的丁波",
+        "policy": "policy3",
+        "p": 0.25,
+        "skills": {
+          "无中生有": {
+            "prob": 0.15
+          },
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "大狗嚼嚼嚼": {
+            "prob": 0.3
+          }
+        }
+      },
+      {
+        "text": "你击败了丁波，但他狗叫自己手感不好要求再战",
+        "policy": "policy3",
+        "p": 0.35,
+        "skills": {
+          "无中生有": {
+            "prob": 0.25
+          },
+          "失明诅咒": {
+            "prob": 0.8
+          },
+          "大狗嚼嚼嚼": {
+            "prob": 0.6
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "你再再次击败了丁波，他输的心服口服"
+      },
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得狗爪凭证2!"
+      },
+      {
+        "type": "say",
+        "text": "获得狗爪碎片5个!"
+      },
+      {
+        "type": "say",
+        "text": "获得60金币!"
+      },
+      {
+        "type": "pass",
+        "name": "狗爪凭证2"
+      },
+      {
+        "type": "gold",
+        "amount": 60
+      },
+      {
+        "type": "shards",
+        "name": "狗爪",
+        "amount": 3
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "你再再次击败了丁波，他输的心服口服"
+      },
+      {
+        "type": "say",
+        "text": "******恭喜胜利!******"
+      },
+      {
+        "type": "say",
+        "text": "获得狗爪碎片3个!"
+      },
+      {
+        "type": "say",
+        "text": "获得35金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 35
+      },
+      {
+        "type": "shards",
+        "name": "狗爪",
+        "amount": 3
+      }
+    ],
+    "firstPass": "狗爪凭证2"
+  },
+  "剁试炼": {
+    "name": "丁波",
+    "intro": [
+      "挑战开始！"
+    ],
+    "rounds": [
+      {
+        "text": "你需要击败拥有剁并且开局有一口气的丁波",
+        "policy": "policy_knife",
+        "p": 0,
+        "skills": {
+          "先发制人": {},
+          "失明诅咒": {
+            "prob": 0.4
+          }
+        }
+      },
+      {
+        "text": "你击败了丁波，但他狗叫自己手感不好要求再战",
+        "policy": "policy_knife",
+        "p": 0.25,
+        "skills": {
+          "先发制人": {},
+          "无中生有": {
+            "prob": 0.15
+          },
+          "失明诅咒": {
+            "prob": 0.8
+          }
+        }
+      },
+      {
+        "text": "你再次击败了丁波，但他说这把不算，并禁用了你的技能",
+        "policy": "policy_knife",
+        "p": 0.3,
+        "skills": {
+          "先发制人": {},
+          "禁用技能": {},
+          "无中生有": {
+            "prob": 0.15
+          },
+          "失明诅咒": {
+            "prob": 1.1
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "你再再次击败了丁波，他输的心服口服"
+      },
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得剁凭证!"
+      },
+      {
+        "type": "say",
+        "text": "获得剁碎片8个!"
+      },
+      {
+        "type": "say",
+        "text": "获得120金币!"
+      },
+      {
+        "type": "pass",
+        "name": "剁凭证"
+      },
+      {
+        "type": "gold",
+        "amount": 120
+      },
+      {
+        "type": "shards",
+        "name": "剁",
+        "amount": 8
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "你再再次击败了丁波，他输的心服口服"
+      },
+      {
+        "type": "say",
+        "text": "******恭喜胜利!******"
+      },
+      {
+        "type": "say",
+        "text": "获得剁碎片5个!"
+      },
+      {
+        "type": "say",
+        "text": "获得45金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 45
+      },
+      {
+        "type": "shards",
+        "name": "剁",
+        "amount": 5
+      }
+    ],
+    "firstPass": "剁凭证"
+  },
+  "神龙试炼": {
+    "name": "丁波",
+    "intro": [
+      "挑战开始！"
+    ],
+    "rounds": [
+      {
+        "text": "你需要击败有神龙之力加持的丁波",
+        "policy": "policy_dragon",
+        "p": 0,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.4
+          },
+          "龙行龘龘": {
+            "prob": 0.3
+          },
+          "龙息回收": {
+            "prob": 0.5
+          },
+          "招式封印": {
+            "prob": 0.3,
+            "num": 2
+          }
+        }
+      },
+      {
+        "text": "你击败了丁波，但他狗叫自己手感不好要求再战",
+        "policy": "policy_dragon",
+        "p": 0.25,
+        "skills": {
+          "无中生有": {
+            "prob": 0.15,
+            "triangle": 0.2,
+            "green_dragon": 0.2
+          },
+          "失明诅咒": {
+            "prob": 0.8,
+            "strong": 0.2
+          },
+          "龙行龘龘": {
+            "prob": 0.3
+          },
+          "龙息回收": {
+            "prob": 0.8
+          },
+          "招式封印": {
+            "prob": 0.5,
+            "num": 3
+          }
+        }
+      },
+      {
+        "text": "你再次击败了丁波，但他说这把不算",
+        "policy": "policy_dragon",
+        "p": 0.35,
+        "skills": {
+          "无中生有": {
+            "prob": 0.2,
+            "triangle": 0.3,
+            "green_dragon": 0.3,
+            "red_dragon": 0.2
+          },
+          "失明诅咒": {
+            "prob": 1.1,
+            "strong": 0.4
+          },
+          "龙行龘龘": {
+            "prob": 0.9
+          },
+          "龙息回收": {
+            "prob": 0.9
+          },
+          "招式封印": {
+            "prob": 0.6,
+            "num": 4
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "你再再次击败了丁波，他输的心服口服"
+      },
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得青龙凭证和赤龙凭证!"
+      },
+      {
+        "type": "say",
+        "text": "获得神龙令4个!"
+      },
+      {
+        "type": "say",
+        "text": "获得300金币!"
+      },
+      {
+        "type": "pass",
+        "name": "青龙凭证"
+      },
+      {
+        "type": "pass",
+        "name": "赤龙凭证"
+      },
+      {
+        "type": "gold",
+        "amount": 300
+      },
+      {
+        "type": "tokens",
+        "name": "神龙令",
+        "amount": 4
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "你再再次击败了丁波，他输的心服口服"
+      },
+      {
+        "type": "say",
+        "text": "******恭喜胜利!******"
+      },
+      {
+        "type": "say",
+        "text": "获得神龙令2个!"
+      },
+      {
+        "type": "say",
+        "text": "获得100金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 100
+      },
+      {
+        "type": "tokens",
+        "name": "神龙令",
+        "amount": 2
+      }
+    ],
+    "firstPass": "青龙凭证"
+  }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#e9f1fb" />
+    <meta name="description" content="七星 · Seven Stars 网页版策略对战游戏" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>七星 · SEVEN STARS</title>
+  </head>
+  <body>
+    <div id="landing" class="landing">
+      <div class="landing-glow landing-glow-one"></div>
+      <div class="landing-glow landing-glow-two"></div>
+      <div class="landing-card">
+        <div class="landing-icon">✦</div>
+        <h1>七 星</h1>
+        <p class="landing-subtitle">SEVEN STARS</p>
+        <p class="landing-copy">气、印记、克制与变手。<br />一场关于出招的对弈。</p>
+        <div class="landing-actions">
+          <button id="continue-button" class="primary" type="button">继续游戏</button>
+          <button id="new-button" class="secondary" type="button">新游戏</button>
+          <label class="file-button">
+            导入存档
+            <input id="import-input" type="file" accept=".json,application/json" />
+          </label>
+          <button id="export-button" class="ghost" type="button">导出存档</button>
+        </div>
+        <p id="landing-note" class="landing-note"></p>
+      </div>
+    </div>
+
+    <div id="game-screen" class="game-screen" hidden>
+      <header class="game-header">
+        <div class="brand">
+          <div class="brand-icon">✦</div>
+          <div>
+            <div id="header-label" class="header-label">七星</div>
+            <div id="subtitle-label" class="subtitle-label">SEVEN STARS · 七星</div>
+          </div>
+        </div>
+        <div id="status-label" class="status-label"></div>
+      </header>
+
+      <main class="game-main">
+        <section id="battle-panel" class="battle-panel" hidden>
+          <div class="panel-heading battle-heading">
+            <span class="battle-caption">⚔ 战斗实况 · BATTLE</span>
+            <span class="battle-actions">
+              <button id="signals-button" class="battle-info-button" type="button">查看印记</button>
+            </span>
+          </div>
+          <div id="battle-log" class="battle-log" aria-live="polite"></div>
+        </section>
+
+        <section class="log-panel">
+          <div id="log-caption" class="log-caption">✦ 信息 · LOG</div>
+          <div id="log" class="log" aria-live="polite"></div>
+        </section>
+      </main>
+
+      <section class="game-controls">
+        <div id="prompt-label" class="prompt-label"></div>
+        <div id="choices" class="choices" hidden></div>
+        <form id="text-form" class="text-form" hidden>
+          <input id="text-input" class="text-input" type="text" autocomplete="off" />
+          <button class="primary submit-button" type="submit">确定</button>
+        </form>
+      </section>
+    </div>
+
+    <dialog id="signal-dialog" class="signal-dialog">
+      <div class="dialog-heading">
+        <h2>双方印记</h2>
+        <button id="signal-close" class="ghost small" type="button">关闭</button>
+      </div>
+      <div id="signal-table" class="signal-table"></div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

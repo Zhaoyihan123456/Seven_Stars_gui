@@ -1,0 +1,1813 @@
+{
+  "1": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "下面你要挑战的是01号AI, 你需要击败他两次来证明你的实力",
+        "policy": "policy0",
+        "p": -1,
+        "skills": null
+      },
+      {
+        "text": "你战胜了01号AI!, \n 01号AI表示不服, 要求再战",
+        "policy": "policy0",
+        "p": -1,
+        "skills": null
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得20金币!"
+      },
+      {
+        "type": "say",
+        "text": "解锁商店"
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 20
+      },
+      {
+        "type": "unlockMenu",
+        "label": "商店",
+        "key": "4"
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得15金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 15
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "2": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "下面你要挑战的是02号AI, 他平平无奇, 不过似乎也有一些压箱底的宝贝",
+        "policy": "policy1",
+        "p": -1,
+        "skills": null
+      },
+      {
+        "text": "你战胜了02号AI!, \n 02号AI表示不服, 要求再战",
+        "policy": "policy1",
+        "p": -1,
+        "skills": null
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得30金币!"
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 30
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得20金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 20
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "3": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波：不好! 你接下来面对的03号AI有些棘手。他之前是我的手下败将, 不过他好像学到了一点这东西，总之多加小心！",
+        "policy": "policy2",
+        "p": 0.25,
+        "skills": null
+      },
+      {
+        "text": "你战胜了03号AI!, \n 03号AI表示不服, 并加大了变手力度！",
+        "policy": "policy2",
+        "p": 0.4,
+        "skills": null
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得40金币!"
+      },
+      {
+        "type": "say",
+        "text": "解锁技能！"
+      },
+      {
+        "type": "say",
+        "text": "解锁试炼"
+      },
+      {
+        "type": "say",
+        "text": "(你现在可以在‘技能’界面学习《忍耐》)"
+      },
+      {
+        "type": "unlockChallenge",
+        "name": "天马试炼",
+        "announce": ""
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 40
+      },
+      {
+        "type": "unlockMenu",
+        "label": "技能",
+        "key": "6"
+      },
+      {
+        "type": "unlockMenu",
+        "label": "试炼",
+        "key": "7"
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得20金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 20
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "4": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波：不好! 你接下来面对的04号AI似乎又有了新的技能, 多加小心!",
+        "policy": "policy2",
+        "p": -1,
+        "skills": {
+          "无中生有": {
+            "prob": 0.25
+          }
+        }
+      },
+      {
+        "text": "你战胜了04号AI!, \n 04号AI表示不服, 并加大了变手和无中生有的力度!",
+        "policy": "policy2",
+        "p": -1,
+        "skills": {
+          "无中生有": {
+            "prob": 0.3
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得50金币!"
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 50
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得25金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 25
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "5": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波：不好! 接下的05号AI同时掌握两种技能, 多加小心!",
+        "policy": "policy2",
+        "p": 0.25,
+        "skills": {
+          "无中生有": {
+            "prob": 0.25
+          }
+        }
+      },
+      {
+        "text": "你战胜了05号AI!, \n 05号AI表示不服, 并加大了变手和无中生有的力度!",
+        "policy": "policy2",
+        "p": 0.4,
+        "skills": {
+          "无中生有": {
+            "prob": 0.35
+          }
+        }
+      },
+      {
+        "text": "05号AI逃到冰原之上，追上去，别让他跑了",
+        "policy": "policy2",
+        "p": 0.4,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.8
+          },
+          "无中生有": {
+            "prob": 0.4
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得60金币!"
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 60
+      },
+      {
+        "type": "wait",
+        "seconds": 2
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得30金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 30
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "6": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 你接下来面对的06号AI有了强势招式狗爪",
+        "policy": "policy3",
+        "p": 0.25,
+        "skills": null
+      },
+      {
+        "text": "你战胜了06号AI!, \n 06号AI表示不服",
+        "policy": "policy3",
+        "p": 0.35,
+        "skills": null
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得60金币!"
+      },
+      {
+        "type": "say",
+        "text": "商店解锁狗爪碎片！(商店需要刷新才会更新)"
+      },
+      {
+        "type": "unlockPuzzle",
+        "name": "狗爪"
+      },
+      {
+        "type": "unlockChallenge",
+        "name": "狗爪试炼",
+        "announce": "解锁狗爪试炼！"
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 60
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得30金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 30
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "7": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 你接下来面对的07号AI有了新的技能, 多加小心, 本关概率获得狗爪凭证1",
+        "policy": "policy3",
+        "p": 0.25,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          }
+        }
+      },
+      {
+        "text": "你战胜了07号AI!, \n 07号AI表示不服, 使用永夜诅咒使你一直失明",
+        "policy": "policy3",
+        "p": 0.35,
+        "skills": {
+          "失明诅咒": {
+            "prob": 1.1
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得60金币!"
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 60
+      },
+      {
+        "type": "chance",
+        "prob": 0.4,
+        "unlessPass": "狗爪凭证1",
+        "ops": [
+          {
+            "type": "say",
+            "text": "获得狗爪凭证1"
+          },
+          {
+            "type": "pass",
+            "name": "狗爪凭证1"
+          }
+        ]
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得30金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 30
+      },
+      {
+        "type": "chance",
+        "prob": 0.4,
+        "unlessPass": "狗爪凭证1",
+        "ops": [
+          {
+            "type": "say",
+            "text": "获得狗爪凭证1"
+          },
+          {
+            "type": "pass",
+            "name": "狗爪凭证1"
+          }
+        ]
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "8": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 你接下来要面对的08号AI掌握多种技能, 多加小心",
+        "policy": "policy3",
+        "p": 0.25,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.25
+          }
+        }
+      },
+      {
+        "text": "你战胜了08号AI!, \n 08号AI表示不服, 要求再战",
+        "policy": "policy3",
+        "p": 0.35,
+        "skills": {
+          "失明诅咒": {
+            "prob": 1.1
+          },
+          "无中生有": {
+            "prob": 0.35
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得60金币!"
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 60
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得30金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 30
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "9": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 你接下来要面对的09号AI有超强防具羊角",
+        "policy": "policy4",
+        "p": -1,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.15
+          }
+        }
+      },
+      {
+        "text": "你战胜了09号AI!, \n 09号AI表示不服, 要求再战",
+        "policy": "policy4",
+        "p": -1,
+        "skills": {
+          "失明诅咒": {
+            "prob": 1.1
+          },
+          "无中生有": {
+            "prob": 0.2
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得70金币!"
+      },
+      {
+        "type": "say",
+        "text": "商店解锁剁碎片！(商店需要刷新才会更新)"
+      },
+      {
+        "type": "unlockPuzzle",
+        "name": "剁"
+      },
+      {
+        "type": "unlockChallenge",
+        "name": "剁试炼",
+        "announce": "解锁剁试炼！"
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 70
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得30金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 30
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "10": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 你接下来要面对10号AI, 本关概率获得刀柄",
+        "policy": "policy4",
+        "p": -1,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.15
+          }
+        }
+      },
+      {
+        "text": "你战胜了10号AI!, \n 10号AI表示不服, 要求再战",
+        "policy": "policy4",
+        "p": 0.2,
+        "skills": {
+          "失明诅咒": {
+            "prob": 1.1
+          },
+          "无中生有": {
+            "prob": 0.2,
+            "prob_sheep": 0.2
+          }
+        }
+      },
+      {
+        "text": "你战胜了10号AI!, \n 10号AI表示不服, 要求再战",
+        "policy": "policy4",
+        "p": 0.3,
+        "skills": {
+          "失明诅咒": {
+            "prob": 1.1
+          },
+          "无中生有": {
+            "prob": 0.2,
+            "prob_sheep": 0.4
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得80金币!"
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 80
+      },
+      {
+        "type": "confirm",
+        "label": "进入章末剧情",
+        "value": "ok",
+        "prompt": ""
+      },
+      {
+        "type": "run",
+        "story": "chapter1"
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得30金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 30
+      },
+      {
+        "type": "chance",
+        "prob": 0.4,
+        "unlessPass": "刀柄",
+        "ops": [
+          {
+            "type": "say",
+            "text": "恭喜获得刀柄!!"
+          },
+          {
+            "type": "pass",
+            "name": "刀柄"
+          }
+        ]
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "11": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 你接下来面对的AI有了传说中的青龙",
+        "policy": "policy5",
+        "p": 0,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.15
+          }
+        }
+      },
+      {
+        "text": "你战胜了AI!, \n AI表示不服",
+        "policy": "policy5",
+        "p": 0.2,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.8
+          },
+          "无中生有": {
+            "prob": 0.2
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得70金币!"
+      },
+      {
+        "type": "say",
+        "text": "解锁神龙转盘！"
+      },
+      {
+        "type": "unlockMenu",
+        "label": "神龙转盘",
+        "key": "8"
+      },
+      {
+        "type": "say",
+        "text": "恭喜获得神龙令1个"
+      },
+      {
+        "type": "tokens",
+        "name": "神龙令",
+        "amount": 1
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 70
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得30金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 30
+      },
+      {
+        "type": "chance",
+        "prob": 0.2,
+        "unlessPass": null,
+        "ops": [
+          {
+            "type": "say",
+            "text": "恭喜获得神龙令1个"
+          },
+          {
+            "type": "tokens",
+            "name": "神龙令",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "12": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 接下来的AI青龙使用的出神入化, 概率击碎你的小防",
+        "policy": "policy5",
+        "p": 0.2,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.15
+          },
+          "龙行龘龘": {
+            "prob": 0.4
+          }
+        }
+      },
+      {
+        "text": "你战胜了AI!, \n AI表示不服",
+        "policy": "policy5",
+        "p": 0.3,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.8
+          },
+          "无中生有": {
+            "prob": 0.2
+          },
+          "龙行龘龘": {
+            "prob": 0.5
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得70金币!"
+      },
+      {
+        "type": "say",
+        "text": "商店解锁青龙碎片！(商店需要刷新才会更新)"
+      },
+      {
+        "type": "unlockPuzzle",
+        "name": "青龙"
+      },
+      {
+        "type": "say",
+        "text": "恭喜获得神龙令1个"
+      },
+      {
+        "type": "tokens",
+        "name": "神龙令",
+        "amount": 1
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 70
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得40金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 40
+      },
+      {
+        "type": "chance",
+        "prob": 0.25,
+        "unlessPass": null,
+        "ops": [
+          {
+            "type": "say",
+            "text": "恭喜获得神龙令1个"
+          },
+          {
+            "type": "tokens",
+            "name": "神龙令",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "13": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 接下来的AI有强力防具三角，只有青龙和光波才能击碎它",
+        "policy": "policy6",
+        "p": 0.1,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.1
+          },
+          "龙行龘龘": {
+            "prob": 0.4
+          }
+        }
+      },
+      {
+        "text": "你战胜了AI!, \n AI表示不服",
+        "policy": "policy6",
+        "p": 0.3,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.8
+          },
+          "无中生有": {
+            "prob": 0.2
+          },
+          "龙行龘龘": {
+            "prob": 0.5
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得80金币!"
+      },
+      {
+        "type": "say",
+        "text": "恭喜获得神龙令2个"
+      },
+      {
+        "type": "tokens",
+        "name": "神龙令",
+        "amount": 2
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 80
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得40金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 40
+      },
+      {
+        "type": "chance",
+        "prob": 0.35,
+        "unlessPass": null,
+        "ops": [
+          {
+            "type": "say",
+            "text": "恭喜获得神龙令1个"
+          },
+          {
+            "type": "tokens",
+            "name": "神龙令",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "14": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 接下来的AI可以凭空变出三角印记",
+        "policy": "policy6",
+        "p": 0.1,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.1,
+            "triangle": 0.2
+          },
+          "龙行龘龘": {
+            "prob": 0.3
+          }
+        }
+      },
+      {
+        "text": "你战胜了AI!, \n AI表示不服",
+        "policy": "policy6",
+        "p": 0.3,
+        "skills": {
+          "失明诅咒": {
+            "prob": 1.1
+          },
+          "无中生有": {
+            "prob": 0.15,
+            "triangle": 0.4
+          },
+          "龙行龘龘": {
+            "prob": 0.5
+          }
+        }
+      },
+      {
+        "text": "你战胜了AI!, \n AI还是不服",
+        "policy": "policy6",
+        "p": 0.35,
+        "skills": {
+          "失明诅咒": {
+            "prob": 1.1
+          },
+          "无中生有": {
+            "prob": 0.2,
+            "triangle": 0.4
+          },
+          "龙行龘龘": {
+            "prob": 0.6
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得80金币!"
+      },
+      {
+        "type": "say",
+        "text": "恭喜获得神龙令2个"
+      },
+      {
+        "type": "tokens",
+        "name": "神龙令",
+        "amount": 2
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 80
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得40金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 40
+      },
+      {
+        "type": "chance",
+        "prob": 0.35,
+        "unlessPass": null,
+        "ops": [
+          {
+            "type": "say",
+            "text": "恭喜获得神龙令1个"
+          },
+          {
+            "type": "tokens",
+            "name": "神龙令",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "15": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 你接下来面对的AI有了传说中的赤龙",
+        "policy": "policy7",
+        "p": 0.1,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.15
+          },
+          "龙行龘龘": {
+            "prob": 0.3
+          }
+        }
+      },
+      {
+        "text": "你战胜了AI!, \n AI表示不服",
+        "policy": "policy7",
+        "p": 0.3,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.8
+          },
+          "无中生有": {
+            "prob": 0.2
+          },
+          "龙行龘龘": {
+            "prob": 0.5
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得70金币!"
+      },
+      {
+        "type": "say",
+        "text": "恭喜获得神龙令1个"
+      },
+      {
+        "type": "say",
+        "text": "解锁技能——神龙护盾！(可在「技能」界面学习)"
+      },
+      {
+        "type": "tokens",
+        "name": "神龙令",
+        "amount": 1
+      },
+      {
+        "type": "unlockSkill",
+        "name": "神龙护盾",
+        "skillId": "4"
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 70
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得30金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 30
+      },
+      {
+        "type": "chance",
+        "prob": 0.2,
+        "unlessPass": null,
+        "ops": [
+          {
+            "type": "say",
+            "text": "恭喜获得神龙令1个"
+          },
+          {
+            "type": "tokens",
+            "name": "神龙令",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "16": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 接下来的AI赤龙使用的出神入化, 龙息打空了概率返还气",
+        "policy": "policy7",
+        "p": 0.1,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.15
+          },
+          "龙行龘龘": {
+            "prob": 0.3
+          },
+          "龙息回收": {
+            "prob": 0.5
+          }
+        }
+      },
+      {
+        "text": "你战胜了AI!, \n AI表示不服",
+        "policy": "policy7",
+        "p": 0.3,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.8
+          },
+          "无中生有": {
+            "prob": 0.2
+          },
+          "龙行龘龘": {
+            "prob": 0.5
+          },
+          "龙息回收": {
+            "prob": 0.8
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得70金币!"
+      },
+      {
+        "type": "say",
+        "text": "商店解锁赤龙碎片！(商店需要刷新才会更新)"
+      },
+      {
+        "type": "unlockPuzzle",
+        "name": "赤龙"
+      },
+      {
+        "type": "say",
+        "text": "恭喜获得神龙令2个"
+      },
+      {
+        "type": "tokens",
+        "name": "神龙令",
+        "amount": 2
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 70
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得40金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 40
+      },
+      {
+        "type": "chance",
+        "prob": 0.25,
+        "unlessPass": null,
+        "ops": [
+          {
+            "type": "say",
+            "text": "恭喜获得神龙令1个"
+          },
+          {
+            "type": "tokens",
+            "name": "神龙令",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "17": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 接下来的AI拥有赤龙和三角",
+        "policy": "policy8",
+        "p": 0.1,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.15,
+            "triangle": 0.2
+          },
+          "龙行龘龘": {
+            "prob": 0.3
+          },
+          "龙息回收": {
+            "prob": 0.5
+          }
+        }
+      },
+      {
+        "text": "你战胜了AI!, \n AI表示不服",
+        "policy": "policy8",
+        "p": 0.3,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.8
+          },
+          "无中生有": {
+            "prob": 0.2,
+            "triangle": 0.3
+          },
+          "龙行龘龘": {
+            "prob": 0.5
+          },
+          "龙息回收": {
+            "prob": 0.8
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得70金币!"
+      },
+      {
+        "type": "say",
+        "text": "恭喜获得神龙令2个"
+      },
+      {
+        "type": "tokens",
+        "name": "神龙令",
+        "amount": 2
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 70
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得40金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 40
+      },
+      {
+        "type": "chance",
+        "prob": 0.25,
+        "unlessPass": null,
+        "ops": [
+          {
+            "type": "say",
+            "text": "恭喜获得神龙令1个"
+          },
+          {
+            "type": "tokens",
+            "name": "神龙令",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "18": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 接下来的AI使用赤龙和三角炉火纯青",
+        "policy": "policy8",
+        "p": 0.2,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.15,
+            "triangle": 0.25
+          },
+          "龙行龘龘": {
+            "prob": 0.3
+          },
+          "龙息回收": {
+            "prob": 0.5
+          }
+        }
+      },
+      {
+        "text": "你战胜了AI!, \n AI表示不服",
+        "policy": "policy8",
+        "p": 0.35,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.8
+          },
+          "无中生有": {
+            "prob": 0.2,
+            "triangle": 0.45
+          },
+          "龙行龘龘": {
+            "prob": 0.8
+          },
+          "龙息回收": {
+            "prob": 0.9
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得70金币!"
+      },
+      {
+        "type": "say",
+        "text": "恭喜获得神龙令2个"
+      },
+      {
+        "type": "say",
+        "text": "恭喜解锁神龙试炼！"
+      },
+      {
+        "type": "unlockChallenge",
+        "name": "神龙试炼",
+        "announce": "解锁神龙试炼！"
+      },
+      {
+        "type": "tokens",
+        "name": "神龙令",
+        "amount": 2
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 70
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得40金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 40
+      },
+      {
+        "type": "chance",
+        "prob": 0.35,
+        "unlessPass": null,
+        "ops": [
+          {
+            "type": "say",
+            "text": "恭喜获得神龙令1个"
+          },
+          {
+            "type": "tokens",
+            "name": "神龙令",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "19": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 接下来的AI可以随机封印你的招式, 十分棘手",
+        "policy": "policy8",
+        "p": 0.15,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.15,
+            "triangle": 0.25
+          },
+          "龙行龘龘": {
+            "prob": 0.3
+          },
+          "龙息回收": {
+            "prob": 0.5
+          },
+          "招式封印": {
+            "prob": 0.3,
+            "num": 2
+          }
+        }
+      },
+      {
+        "text": "你战胜了AI!, \n AI表示不服",
+        "policy": "policy8",
+        "p": 0.3,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.8,
+            "strong": 0.3
+          },
+          "无中生有": {
+            "prob": 0.2,
+            "triangle": 0.35
+          },
+          "龙行龘龘": {
+            "prob": 0.5
+          },
+          "龙息回收": {
+            "prob": 0.8
+          },
+          "招式封印": {
+            "prob": 0.5,
+            "num": 3
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得80金币!"
+      },
+      {
+        "type": "say",
+        "text": "恭喜获得神龙令2个"
+      },
+      {
+        "type": "tokens",
+        "name": "神龙令",
+        "amount": 2
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 80
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得40金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 40
+      },
+      {
+        "type": "chance",
+        "prob": 0.5,
+        "unlessPass": null,
+        "ops": [
+          {
+            "type": "say",
+            "text": "恭喜获得神龙令1个"
+          },
+          {
+            "type": "tokens",
+            "name": "神龙令",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  },
+  "20": {
+    "name": "AI",
+    "intro": [],
+    "rounds": [
+      {
+        "text": "丁波： 接下来的AI十分强大, 我也不清楚他有多少底牌, 你必须小心应对",
+        "policy": "policy9",
+        "p": 0.15,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.5
+          },
+          "无中生有": {
+            "prob": 0.15,
+            "triangle": 0.25
+          },
+          "龙行龘龘": {
+            "prob": 0.3
+          },
+          "龙息回收": {
+            "prob": 0.5
+          },
+          "招式封印": {
+            "prob": 0.3,
+            "num": 2
+          }
+        }
+      },
+      {
+        "text": "你战胜了AI!, \n AI表示不服",
+        "policy": "policy9",
+        "p": 0.3,
+        "skills": {
+          "失明诅咒": {
+            "prob": 0.8,
+            "strong": 0.3
+          },
+          "无中生有": {
+            "prob": 0.2,
+            "triangle": 0.35
+          },
+          "龙行龘龘": {
+            "prob": 0.5
+          },
+          "龙息回收": {
+            "prob": 0.8
+          },
+          "招式封印": {
+            "prob": 0.5,
+            "num": 3
+          }
+        }
+      }
+    ],
+    "first": [
+      {
+        "type": "say",
+        "text": "******恭喜首通!******"
+      },
+      {
+        "type": "say",
+        "text": "获得120金币!"
+      },
+      {
+        "type": "say",
+        "text": "恭喜获得神龙令3个"
+      },
+      {
+        "type": "say",
+        "text": "之后可以花费金币在神龙转盘中抽取各种奖励！"
+      },
+      {
+        "type": "tokens",
+        "name": "神龙令",
+        "amount": 3
+      },
+      {
+        "type": "advance"
+      },
+      {
+        "type": "gold",
+        "amount": 120
+      },
+      {
+        "type": "confirm",
+        "label": "进入章末剧情",
+        "value": "ok",
+        "prompt": ""
+      },
+      {
+        "type": "run",
+        "story": "chapter2"
+      }
+    ],
+    "replay": [
+      {
+        "type": "say",
+        "text": "恭喜通关！"
+      },
+      {
+        "type": "say",
+        "text": "获得70金币!"
+      },
+      {
+        "type": "gold",
+        "amount": 70
+      },
+      {
+        "type": "chance",
+        "prob": 0.9,
+        "unlessPass": null,
+        "ops": [
+          {
+            "type": "say",
+            "text": "恭喜获得神龙令1个"
+          },
+          {
+            "type": "tokens",
+            "name": "神龙令",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "firstPass": null,
+    "after": null
+  }
+}
