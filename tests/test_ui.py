@@ -48,6 +48,7 @@ def test_theme_mapping():
         '试炼': 'trial',
         '冰湖迷宫': 'trial',
         '小游戏': 'minigame',
+        '多人对战': 'multiplayer',
     }
     for title, key in expected.items():
         assert resolve_theme(title) == key, (title, resolve_theme(title), key)

@@ -27,14 +27,18 @@
 
 ## n 人环境
 
-桌面版提供 n 人共享对战规则核心 `NPlayerEnv`（[NPlayerEnv.py](src/seven_stars/NPlayerEnv.py)），当前只实现规则环境，尚未接入图形界面。它包含：
+桌面版提供 n 人共享对战规则核心 `NPlayerEnv`（[NPlayerEnv.py](src/seven_stars/NPlayerEnv.py)），并已接入 `python main.py --test` 调试模式的「多人对战」入口。规则核心包含：
 
 - 每回合所有存活玩家同时出招，按双人规则两两判定，生成该回合独立的有向图；
 - 按弱连通分量统计有入边玩家，所有分量均满足击杀条件才正常淘汰，否则僵局重开本小局；
 - 没有边的回合继续并保留状态；防御者的吸气/强袭集中延后扣除；
 - 自爆永久淘汰、剩余一人直接胜出、全员自爆重开本小局等分支。
 
-环境只处理招式、气、印记和图结算；玩家技能、关卡能力和界面交互不在这一核心模块内。模块 docstring 中有直接调用的示例。
+环境只处理招式、气、印记和图结算；玩家技能、关卡能力不在这一核心模块内。模块 docstring 中有直接调用的示例。
+
+调试模式下的多人对战由 1 个玩家和 n-1 个 AI 参与，玩家在进入时输入 n。该模式中所有参与者都只使用基础招式；玩家被淘汰时立即宣布失败，点击返回后退出多人对战模式。这条失败规则只在模式入口中实现，不写入 `NPlayerEnv`。
+
+AI 策略见 [NPlayerPolicy.py](src/seven_stars/NPlayerPolicy.py)：它通过真实环境模拟候选招式、枚举/抽样对手的可支付招式、处理图结算与自爆，默认支持全部正常招式；调试模式会显式限制为基础招式。
 
 ## 运行
 
@@ -81,6 +85,8 @@ python tests/test_outing.py
 python tests/test_bandit.py
 python tests/test_policy.py
 python tests/test_nplayer.py
+python tests/test_nplayer_ai.py
+python tests/test_multiplayer.py
 python tools/level_snapshot.py
 ```
 
@@ -106,6 +112,8 @@ src/seven_stars/        游戏源码包
   ui.py                 PyQt5 界面桥、主题与战斗双栏
   Env.py                战斗结算环境
   NPlayerEnv.py         n 人共享对战规则环境
+  NPlayerPolicy.py      n 人 AI 策略
+  Multiplayer.py        调试模式的多人对战入口
   basic_information.py  招式数据与基础策略
   policy.py             AI 策略
   level_config/         主线关卡、试炼与关卡数据结构

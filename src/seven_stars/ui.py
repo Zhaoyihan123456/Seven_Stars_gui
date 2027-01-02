@@ -198,6 +198,11 @@ THEMES = {
         'accent': '#c2410c', 'accent_light': '#dd5a1e',
         'accent_dim': '#f3c7b0', 'accent_soft': '#fff2ea',
     },
+    'multiplayer': {
+        'icon': '♜', 'subtitle': 'MULTIPLAYER · 多人对战',
+        'accent': '#1d4ed8', 'accent_light': '#2563eb',
+        'accent_dim': '#b8c9f5', 'accent_soft': '#eef2ff',
+    },
     'codex': {
         'icon': '▤', 'subtitle': 'CODEX · 七星图鉴',
         'accent': '#0f766e', 'accent_light': '#12938a',
@@ -246,6 +251,8 @@ def resolve_theme(title):
     title = str(title or '').strip()
     if '图鉴' in title:
         return 'codex'
+    if '多人对战' in title:
+        return 'multiplayer'
     if '神龙转盘' in title:
         return 'dragon'
     if '新手教程' in title:

@@ -16,6 +16,7 @@ from seven_stars.Smallgame import smallgame
 from seven_stars.Shop import shop
 from seven_stars.Outing_combat import outing_combat
 from seven_stars.Challenge import challenge
+from seven_stars.Multiplayer import multiplayer
 from seven_stars.Skill import skill, sync_skill_unlocks
 from seven_stars.level_config.level import Level
 from seven_stars import ui
@@ -124,12 +125,18 @@ def test():
         ui.cls()
         ui.header('主界面 (测试)')
         ui.status(f'金币: {P1.gold}    关卡进度: 第{P1.progress}关')
-        choices = [(k, v) for k, v in P1.maindict.items()] + [('退出游戏并存档', 'Q')]
+        choices = [(k, v) for k, v in P1.maindict.items()] + [
+            ('多人对战', 'M'),
+            ('退出游戏并存档', 'Q'),
+        ]
         ui.print('开始你的冒险吧！')
         x = ui.input(choices, prompt='选择功能')
         if x == 'Q':
             ui.quit_game()
             break
+        if x == 'M':
+            multiplayer(P1)
+            continue
         if x not in P1.maindict.values():
             ui.print('输入不合法，请重新输入')
             time.sleep(1)
