@@ -6,7 +6,8 @@
 1. 把每个候选招式放进真实 ``NPlayerEnv`` 中模拟一整个回合；
 2. 对所有对手的当前可支付招式做枚举，组合太多时改为抽样；
 3. 结算有向图、分量、僵局、自爆、淘汰和下一小局/最终胜者；
-4. 按“自己存活/最终获胜/减少对手/保留气与印记”评估结果；
+4. 按“自己存活/最终获胜/减少对手/保留气与印记”评估结果；无边回合的
+   对手气与印记按对手人数取平均，避免评分尺度随人数增长；
 5. 移除在每个对手样本里都被另一招式压制的候选；
 6. 保留一定随机探索，避免多个 AI 在所有情况下机械地出同一招。
 
@@ -179,18 +180,24 @@ class NPlayerAIPolicy:
         if result.grand_winner == player:
             return WIN_SCORE
 
-        value = -OPPONENT_PENALTY * (len(result.alive) - 1)
+        opponents = [other for other in result.alive if other != player]
+        value = -OPPONENT_PENALTY * len(opponents)
         if result.outcome == OUTCOME_NO_EDGE_CONTINUE:
             value += OWN_QI_WEIGHT * env.qi[player]
-            value -= OPPONENT_QI_WEIGHT * sum(
-                env.qi[other] for other in env.alive if other != player
-            )
+            if opponents:
+                value -= OPPONENT_QI_WEIGHT * (
+                    sum(env.qi[other] for other in opponents)
+                    / len(opponents)
+                )
             value += OWN_SIGNAL_WEIGHT * sum(env.signals[player].values())
-            value -= OPPONENT_SIGNAL_WEIGHT * sum(
-                sum(env.signals[other].values())
-                for other in env.alive
-                if other != player
-            )
+            if opponents:
+                value -= OPPONENT_SIGNAL_WEIGHT * (
+                    sum(
+                        sum(env.signals[other].values())
+                        for other in opponents
+                    )
+                    / len(opponents)
+                )
         return value
 
     def _choose(self, env: NPlayerEnv, player: int) -> int:

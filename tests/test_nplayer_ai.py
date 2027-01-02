@@ -122,6 +122,31 @@ def test_policy_handles_base_mark_shortage():
     assert only_self_destruct.choose(env2, 0) == 18
 
 
+def test_round_value_normalizes_opponent_resources_by_count():
+    # 同一对手状态重复出现在不同人数里时，资源项的尺度不应该随人数变大。
+    for n in (2, 3):
+        env = NPlayerEnv(n)
+        env.qi[:] = [0] + [5] * (n - 1)
+        actions = {0: 0}
+        actions.update({player: 1 for player in range(1, n)})
+        result = env.step(actions)
+        assert result.outcome == 'no_edge_continue'
+        value = NPlayerAIPolicy._round_value(env, result, 0)
+        resource_value = value + 100.0 * (n - 1)
+        assert round(resource_value, 6) == 1.5
+
+        marked_env = NPlayerEnv(n)
+        marked_result = marked_env.step(
+            {player: 11 for player in range(n)}
+        )
+        assert marked_result.outcome == 'no_edge_continue'
+        marked_value = NPlayerAIPolicy._round_value(
+            marked_env, marked_result, 0
+        )
+        marked_resource = marked_value + 100.0 * (n - 1)
+        assert round(marked_resource, 6) == 0.05
+
+
 def test_policy_can_play_multiple_rounds_with_basic_actions():
     env = NPlayerEnv(4)
     policy = NPlayerAIPolicy(
@@ -152,6 +177,7 @@ def main():
         test_policy_opens_with_energy_for_every_ai,
         test_policy_prefers_guaranteed_win_even_with_exploration_enabled,
         test_policy_handles_base_mark_shortage,
+        test_round_value_normalizes_opponent_resources_by_count,
         test_policy_can_play_multiple_rounds_with_basic_actions,
     ):
         test()
