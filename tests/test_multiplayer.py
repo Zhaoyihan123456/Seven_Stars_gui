@@ -5,6 +5,8 @@
 """
 import os
 import sys
+import html
+import re
 from pathlib import Path
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -25,6 +27,10 @@ class FixedPolicy:
 
     def choose(self, env, player):
         return self.action
+
+
+def _visible_text(line):
+    return html.unescape(re.sub(r'<[^>]+>', '', line))
 
 
 def _patch_ui(input_text_value, input_values):
@@ -150,6 +156,7 @@ def test_player_elimination_announces_failure_and_waits_for_return():
     assert action_choices[-1][0] == ''
     assert action_choices[-1][1] == [('返回', 'ok')]
     assert any('你被淘汰，挑战失败' in line for line in logs)
+    assert not any('出招：' in line for line in logs)
     assert text_prompts and '请输入参与人数' in text_prompts[0]
     assert closed == []
 
@@ -168,6 +175,8 @@ def test_player_winning_grand_game_shows_victory_and_returns():
     assert any('最终胜利' in line for line in logs)
     assert not any('有向边：无' in line for line in logs)
     assert not any('没有有向边' in line for line in logs)
+    for extra in ('有向边：', '分量 ', '本回合', '自爆', '防御方', '进入下一', '本小局'):
+        assert not any(extra in line for line in logs), extra
     assert any(battle_gold('七星') in line for line in logs)
     assert any(f'气：{battle_gold(0)}' in line for line in logs)
     assert action_choices[0][1][0] == ('七星', 0)
@@ -176,12 +185,74 @@ def test_player_winning_grand_game_shows_victory_and_returns():
     assert closed == []
 
 
+def test_state_card_layout_and_conditional_lines():
+    class DummyEnv:
+        n = 3
+        small_game_no = 2
+        round_no = 1
+        alive = [0, 1]
+        eliminated = {2}
+        qi = [1, 2, 0]
+        signals = [{}, {}, {}]
+
+    original_print = ui.print
+    logs = []
+    ui.print = lambda *args, **kwargs: logs.append(
+        ' '.join(str(arg) for arg in args)
+    )
+    try:
+        Multiplayer._print_state(DummyEnv(), {0: 0, 1: 1})
+    finally:
+        ui.print = original_print
+
+    assert logs[0] == '第 2 小局 · 第 2 回合'
+    assert logs[1] == ''
+    assert '出招：' + battle_gold('七星') in logs[2]
+    assert '气：' + battle_gold(1) in logs[2]
+    assert '出招：' + battle_gold('小防') in logs[3]
+    assert '气：' + battle_gold(2) in logs[3]
+    assert logs[4] == '已淘汰：AI2'
+    assert len(logs) == 5
+
+    prefixes = [
+        _visible_text(line).split('气：')[0]
+        for line in logs[2:4]
+    ]
+    assert len({Multiplayer._display_width(prefix) for prefix in prefixes}) == 1
+
+    class FirstRoundEnv:
+        n = 3
+        small_game_no = 1
+        round_no = 0
+        alive = [0, 1, 2]
+        eliminated = set()
+        qi = [0, 0, 0]
+        signals = [{}, {}, {}]
+
+    logs.clear()
+    ui.print = lambda *args, **kwargs: logs.append(
+        ' '.join(str(arg) for arg in args)
+    )
+    try:
+        Multiplayer._print_state(FirstRoundEnv())
+    finally:
+        ui.print = original_print
+
+    assert logs[0] == '第 1 小局 · 第 1 回合'
+    assert logs[1] == ''
+    assert len(logs) == 5
+    assert not any('出招：' in line for line in logs)
+    assert not any('已淘汰：' in line for line in logs)
+    assert '气：' + battle_gold(0) in logs[2]
+
+
 def main():
     for test in (
         test_debug_menu_has_multiplayer_entry,
         test_multiplayer_uses_only_basic_actions_for_everyone,
         test_player_elimination_announces_failure_and_waits_for_return,
         test_player_winning_grand_game_shows_victory_and_returns,
+        test_state_card_layout_and_conditional_lines,
     ):
         test()
     print(
