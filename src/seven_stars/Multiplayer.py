@@ -19,13 +19,13 @@ from seven_stars.NPlayerEnv import (
 )
 from seven_stars.NPlayerPolicy import NPlayerAIPolicy
 from seven_stars.basic_information import action_info
+from seven_stars.level_config.level import battle_gold
 from seven_stars.policy import BASE_ACTIONS
 
 
 PLAYER_ID = 0
 
 _OUTCOME_TEXT = {
-    OUTCOME_NO_EDGE_CONTINUE: '本回合没有有向边，进入下一回合。',
     OUTCOME_STALEMATE_RESTART: '本回合判为僵局：无人淘汰，清空状态重开本小局。',
     OUTCOME_NORMAL_NEXT_SMALL_GAME: (
         '本小局正常结束：被击败者永久淘汰，幸存者进入下一小局。'
@@ -69,7 +69,7 @@ def _print_state(env):
         f'第 {env.small_game_no} 小局 · 第 {env.round_no + 1} 回合'
     )
     for player in env.alive:
-        line = f'  {_label(player)}  气：{env.qi[player]}'
+        line = f'  {_label(player)}  气：{battle_gold(env.qi[player])}'
         if env.signals[player]:
             line += f'  印记：{_format_signals(env.signals[player])}'
         ui.print(line)
@@ -80,7 +80,7 @@ def _print_state(env):
 
 def _print_result(result):
     action_text = '，'.join(
-        f'{_label(player)}出{action_info[action]["name"]}'
+        f'{_label(player)}出{battle_gold(action_info[action]["name"])}'
         for player, action in sorted(result.actions.items())
     )
     ui.print(f'本回合出招：{action_text}')
@@ -93,8 +93,6 @@ def _print_result(result):
                 for source, target in result.edges
             )
         )
-    else:
-        ui.print('有向边：无')
 
     for component in result.components:
         ui.print(
@@ -103,7 +101,8 @@ def _print_result(result):
             f'合格击杀者：{_labels(component.qualifiers)}'
         )
 
-    ui.print(_OUTCOME_TEXT[result.outcome])
+    if result.outcome != OUTCOME_NO_EDGE_CONTINUE:
+        ui.print(_OUTCOME_TEXT[result.outcome])
     if result.self_destructed:
         ui.print(f'本回合自爆：{_labels(sorted(result.self_destructed))}')
     if result.eliminated:

@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 from seven_stars import main as game_main  # noqa: E402
 from seven_stars import ui  # noqa: E402
 from seven_stars import Multiplayer  # noqa: E402
+from seven_stars.level_config.level import battle_gold  # noqa: E402
 from seven_stars.policy import BASE_ACTIONS  # noqa: E402
 
 
@@ -165,6 +166,10 @@ def test_player_winning_grand_game_shows_victory_and_returns():
 
     # 第一回合双方七星蓄气；第二回合玩家光波击败 AI 的七星。
     assert any('最终胜利' in line for line in logs)
+    assert not any('有向边：无' in line for line in logs)
+    assert not any('没有有向边' in line for line in logs)
+    assert any(battle_gold('七星') in line for line in logs)
+    assert any(f'气：{battle_gold(0)}' in line for line in logs)
     assert action_choices[0][1][0] == ('七星', 0)
     assert action_choices[1][1] == action_choices[0][1]
     assert action_choices[-1][1] == [('返回', 'ok')]
