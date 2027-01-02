@@ -322,7 +322,8 @@ def test_elimination_broadcast_waits_for_continue_before_next_small_game():
         and '气：' + battle_gold(2) in line
         for line in result_texts
     )
-    assert result_texts[-1] == '已淘汰：AI2'
+    assert result_texts[-2] == '已淘汰：AI2'
+    assert result_texts[-1] == '本轮淘汰：AI2'
     assert events[continue_event[0] + 1] == ('cls',)
 
     # 点击继续后进入第 2 小局第 1 回合，随后玩家自爆失败并返回。
@@ -422,7 +423,8 @@ def test_final_victory_keeps_last_round_result_visible():
         and '气：' + battle_gold(2) in line
         for line in round_result_texts
     )
-    assert '已淘汰：AI1' in round_result_texts
+    assert round_result_texts[-2] == '已淘汰：AI1'
+    assert round_result_texts[-1] == '本轮淘汰：AI1'
 
 
 def main():

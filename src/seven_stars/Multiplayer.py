@@ -98,6 +98,8 @@ def _print_round_result(env, result):
     )
     if env.eliminated:
         ui.print(f'已淘汰：{_labels(sorted(env.eliminated))}')
+    if result.eliminated:
+        ui.print(f'本轮淘汰：{_labels(sorted(result.eliminated))}')
 
 
 def _ask_player_count():
