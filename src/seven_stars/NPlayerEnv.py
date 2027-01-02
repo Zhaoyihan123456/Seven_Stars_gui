@@ -142,6 +142,8 @@ class NPlayerRoundResult:
     ``round_index`` 和 ``small_game_index`` 是本回合/本小局的编号。
     ``max_xiqi``、``max_qiangxi`` 是本回合全场最大值；实际防御扣除只发生在
     没有边的回合，记录在 ``defense_drains`` 中。
+    ``qi_after`` 是本回合结算完成、状态清空之前各玩家的气，供界面展示该回合
+    结果使用。
     """
 
     round_index: int
@@ -160,6 +162,7 @@ class NPlayerRoundResult:
     defense_drains: dict[int, int | float]
     max_xiqi: int | float
     max_qiangxi: int | float
+    qi_after: dict[int, int | float]
 
     @property
     def components(self) -> tuple[GraphComponent, ...]:
@@ -332,6 +335,7 @@ class NPlayerEnv:
         self_destructed: set[int],
         eliminated: set[int],
         outcome: str,
+        qi_after: Mapping[int, int | float],
         defense_drains: Mapping[int, int | float] | None = None,
         max_xiqi: int | float = 0,
         max_qiangxi: int | float = 0,
@@ -367,6 +371,7 @@ class NPlayerEnv:
             defense_drains=dict(defense_drains or {}),
             max_xiqi=max_xiqi,
             max_qiangxi=max_qiangxi,
+            qi_after=dict(qi_after),
         )
         self.last_result = result
         return result
@@ -397,6 +402,7 @@ class NPlayerEnv:
 
         # 自爆是独立分支：丢弃本回合所有其他边，不进行图结算。
         if self_destructed:
+            qi_after = {player: self.qi[player] for player in range(self.n)}
             survivors = [
                 player
                 for player in players_before
@@ -434,6 +440,7 @@ class NPlayerEnv:
                 self_destructed=self_destructed,
                 eliminated=eliminated,
                 outcome=outcome,
+                qi_after=qi_after,
             )
 
         edges: list[tuple[int, int]] = []
@@ -472,6 +479,7 @@ class NPlayerEnv:
                         '与规则约定不符'
                     )
             self.round_no = round_index
+            qi_after = {player: self.qi[player] for player in range(self.n)}
             return self._make_result(
                 round_index=round_index,
                 small_game_index=small_game_index,
@@ -481,6 +489,7 @@ class NPlayerEnv:
                 self_destructed=set(),
                 eliminated=set(),
                 outcome=OUTCOME_NO_EDGE_CONTINUE,
+                qi_after=qi_after,
                 defense_drains=defense_drains,
                 max_xiqi=max_xiqi,
                 max_qiangxi=max_qiangxi,
@@ -488,6 +497,7 @@ class NPlayerEnv:
 
         if not graph.all_qualified:
             # 有边但没有让所有分量同时满足条件：整回合僵局，不淘汰。
+            qi_after = {player: self.qi[player] for player in range(self.n)}
             self._clear_states()
             self.round_no = 0
             return self._make_result(
@@ -499,6 +509,7 @@ class NPlayerEnv:
                 self_destructed=set(),
                 eliminated=set(),
                 outcome=OUTCOME_STALEMATE_RESTART,
+                qi_after=qi_after,
                 max_xiqi=max_xiqi,
                 max_qiangxi=max_qiangxi,
             )
@@ -506,6 +517,7 @@ class NPlayerEnv:
         eliminated = set(graph.eliminated)
         self.eliminated.update(eliminated)
         self.alive = [player for player in players_before if player not in eliminated]
+        qi_after = {player: self.qi[player] for player in range(self.n)}
         self._clear_states()
         self.round_no = 0
         if not self.alive:
@@ -526,6 +538,7 @@ class NPlayerEnv:
             self_destructed=set(),
             eliminated=eliminated,
             outcome=outcome,
+            qi_after=qi_after,
             max_xiqi=max_xiqi,
             max_qiangxi=max_qiangxi,
         )

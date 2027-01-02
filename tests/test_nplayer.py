@@ -79,6 +79,7 @@ def test_two_components_all_qualified_eliminate_all_targets():
     assert env.qi == [0, 0, 0, 0]
     assert env.signals == [{}, {}, {}, {}]
     assert result.defense_drains == {}
+    assert result.qi_after == {0: 0, 1: 3, 2: 0, 3: 3}
 
 
 def test_shared_target_does_not_require_beating_everyone_else():
@@ -95,6 +96,7 @@ def test_shared_target_does_not_require_beating_everyone_else():
     assert result.alive == (0, 1)
     assert result.outcome == OUTCOME_NORMAL_NEXT_SMALL_GAME
     assert env.small_game_no == 2
+    assert result.qi_after == {0: 0, 1: 0, 2: 1}
 
 
 def test_unconnected_player_is_not_in_a_component_and_survives():
@@ -155,6 +157,7 @@ def test_no_edge_round_continues_and_applies_global_guard_drain():
     assert result.defense_drains == {1: 1, 2: 1}
     assert result.max_xiqi == 1
     assert result.max_qiangxi == 0
+    assert result.qi_after == {0: 0, 1: 1, 2: 1}
     assert env.qi == [0, 1, 1]
     assert env.round_no == 1
     assert env.small_game_no == 1

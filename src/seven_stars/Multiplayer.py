@@ -48,19 +48,24 @@ _MAX_ACTION_WIDTH = max(
 def _print_state(env, previous_actions=None):
     """打印当前回合的状态卡片；上一回合的出招为空时不显示“出招”。"""
 
+    ui.print(f'第 {env.small_game_no} 小局 · 第 {env.round_no + 1} 回合')
+    ui.print('')
+    _print_player_lines(env, env.alive, previous_actions, env.qi)
+    if env.eliminated:
+        ui.print(f'已淘汰：{_labels(sorted(env.eliminated))}')
+
+
+def _print_player_lines(env, players, actions, qi_values):
     label_width = max(
         _display_width(_label(player))
         for player in range(env.n)
     )
-    previous_actions = previous_actions or {}
-    has_actions = bool(previous_actions)
+    has_actions = bool(actions)
 
-    ui.print(f'第 {env.small_game_no} 小局 · 第 {env.round_no + 1} 回合')
-    ui.print('')
-    for player in env.alive:
+    for player in players:
         label = _label(player)
         label += '\u00a0' * max(0, label_width - _display_width(label))
-        action = previous_actions.get(player)
+        action = actions.get(player) if actions else None
         if not has_actions:
             action_field = '\u00a0\u00a0'
         elif action is None:
@@ -76,8 +81,21 @@ def _print_state(env, previous_actions=None):
                 )
             )
         ui.print(
-            f'{label}{action_field}气：{battle_gold(env.qi[player])}'
+            f'{label}{action_field}气：{battle_gold(qi_values[player])}'
         )
+
+
+def _print_round_result(env, result):
+    ui.print(
+        f'第 {result.small_game_index} 小局 · 第 {result.round_index} 回合'
+    )
+    ui.print('')
+    _print_player_lines(
+        env,
+        sorted(result.actions),
+        result.actions,
+        result.qi_after,
+    )
     if env.eliminated:
         ui.print(f'已淘汰：{_labels(sorted(env.eliminated))}')
 
@@ -111,10 +129,14 @@ def _basic_action_choices():
 
 
 def _finish(message):
-    ui.cls()
-    ui.header('多人对战')
     ui.print(message)
     ui.input([('返回', 'ok')], '')
+
+
+def _show_round_result(env, result):
+    ui.cls()
+    ui.header('多人对战')
+    _print_round_result(env, result)
 
 
 def multiplayer(player=None, ai_policy=None):
@@ -153,26 +175,28 @@ def multiplayer(player=None, ai_policy=None):
         result = env.step(actions)
 
         if PLAYER_ID not in env.alive:
+            _show_round_result(env, result)
             _finish('你被淘汰，挑战失败！')
             return
 
         if env.winner == PLAYER_ID:
+            _show_round_result(env, result)
             _finish('你击败了所有对手，获得最终胜利！')
             return
 
         if env.winner is not None:
+            _show_round_result(env, result)
             _finish('你未能成为最终胜者，挑战失败！')
             return
 
-        if result.eliminated:
-            # 淘汰播报保留在当前屏幕上，等玩家确认后再清屏进入下一小局。
-            ui.print(f'本回合淘汰：{_labels(sorted(result.eliminated))}')
-            if ui.input([('继续', 'ok')], '') is None:
-                return
-            previous_actions = None
-            continue
-
         if result.outcome == OUTCOME_NO_EDGE_CONTINUE:
             previous_actions = result.actions
-        else:
-            previous_actions = None
+            continue
+
+        # 小局结束（淘汰、僵局或全员自爆重开）时，展示这一回合的完整结果。
+        _show_round_result(env, result)
+        if result.stalemate:
+            ui.print('本回合僵局，重开本小局。')
+        if ui.input([('继续', 'ok')], '') is None:
+            return
+        previous_actions = None
