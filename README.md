@@ -25,6 +25,17 @@
 - 战斗面板提供「查看印记」按钮，可弹窗查看双方印记数量与剁层数
 - 新手教程使用标准战斗流程和 `policy0`
 
+## n 人环境
+
+桌面版提供 n 人共享对战规则核心 `NPlayerEnv`（[NPlayerEnv.py](src/seven_stars/NPlayerEnv.py)），当前只实现规则环境，尚未接入图形界面。它包含：
+
+- 每回合所有存活玩家同时出招，按双人规则两两判定，生成该回合独立的有向图；
+- 按弱连通分量统计有入边玩家，所有分量均满足击杀条件才正常淘汰，否则僵局重开本小局；
+- 没有边的回合继续并保留状态；防御者的吸气/强袭集中延后扣除；
+- 自爆永久淘汰、剩余一人直接胜出、全员自爆重开本小局等分支。
+
+环境只处理招式、气、印记和图结算；玩家技能、关卡能力和界面交互不在这一核心模块内。模块 docstring 中有直接调用的示例。
+
 ## 运行
 
 环境：Windows + Python 3.11。
@@ -69,6 +80,7 @@ python tests/test_shop.py
 python tests/test_outing.py
 python tests/test_bandit.py
 python tests/test_policy.py
+python tests/test_nplayer.py
 python tools/level_snapshot.py
 ```
 
@@ -93,6 +105,7 @@ src/seven_stars/        游戏源码包
   main.py               游戏主流程与入口
   ui.py                 PyQt5 界面桥、主题与战斗双栏
   Env.py                战斗结算环境
+  NPlayerEnv.py         n 人共享对战规则环境
   basic_information.py  招式数据与基础策略
   policy.py             AI 策略
   level_config/         主线关卡、试炼与关卡数据结构
