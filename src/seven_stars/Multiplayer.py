@@ -164,6 +164,14 @@ def multiplayer(player=None, ai_policy=None):
             _finish('你未能成为最终胜者，挑战失败！')
             return
 
+        if result.eliminated:
+            # 淘汰播报保留在当前屏幕上，等玩家确认后再清屏进入下一小局。
+            ui.print(f'本回合淘汰：{_labels(sorted(result.eliminated))}')
+            if ui.input([('继续', 'ok')], '') is None:
+                return
+            previous_actions = None
+            continue
+
         if result.outcome == OUTCOME_NO_EDGE_CONTINUE:
             previous_actions = result.actions
         else:

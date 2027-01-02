@@ -246,6 +246,71 @@ def test_state_card_layout_and_conditional_lines():
     assert '气：' + battle_gold(0) in logs[2]
 
 
+def test_elimination_broadcast_waits_for_continue_before_next_small_game():
+    names = (
+        'print', 'cls', 'header', 'status', 'input', 'input_text', 'quit_game'
+    )
+    originals = {name: getattr(ui, name) for name in names}
+    logs = []
+    events = []
+    inputs = iter([0, 2, 'ok', 2, 'ok'])
+
+    ui.print = lambda *args, **kwargs: logs.append(
+        ' '.join(str(arg) for arg in args)
+    )
+    ui.cls = lambda: events.append(('cls',))
+    ui.header = lambda title: None
+    ui.status = lambda text: None
+    ui.input_text = lambda prompt='': '3'
+    ui.quit_game = lambda: None
+
+    def fake_input(choices, prompt=''):
+        event = ('input', prompt, [(str(label), value) for label, value in choices])
+        events.append(event)
+        return next(inputs)
+
+    class ScriptedPolicy:
+        def choose(self, env, player):
+            if player == 1 and env.qi[player] >= 1:
+                return 2  # 光波
+            return 0  # 七星
+
+    ui.input = fake_input
+    try:
+        Multiplayer.multiplayer(None, ai_policy=ScriptedPolicy())
+    finally:
+        for name, value in originals.items():
+            setattr(ui, name, value)
+
+    # 第 1 回合全员七星；第 2 回合你与 AI1 光波击败 AI2，AI2 淘汰。
+    assert any('本回合淘汰：AI2' in line for line in logs)
+    assert any('已淘汰：AI2' in line for line in logs)
+
+    input_events = [
+        (index, event)
+        for index, event in enumerate(events)
+        if event[0] == 'input'
+    ]
+    action_events = [
+        (index, event)
+        for index, event in input_events
+        if len(event[2]) == 6
+    ]
+    continue_event = next(
+        (index, event)
+        for index, event in input_events
+        if event[2] == [('继续', 'ok')]
+    )
+    assert action_events[1][0] + 1 == continue_event[0], (
+        '淘汰后不应在玩家点击继续前清屏'
+    )
+    assert events[continue_event[0] + 1] == ('cls',)
+
+    # 点击继续后进入第 2 小局第 1 回合，随后玩家自爆失败并返回。
+    assert any('第 2 小局 · 第 1 回合' in line for line in logs)
+    assert any('挑战失败' in line for line in logs)
+
+
 def main():
     for test in (
         test_debug_menu_has_multiplayer_entry,
@@ -253,6 +318,7 @@ def main():
         test_player_elimination_announces_failure_and_waits_for_return,
         test_player_winning_grand_game_shows_victory_and_returns,
         test_state_card_layout_and_conditional_lines,
+        test_elimination_broadcast_waits_for_continue_before_next_small_game,
     ):
         test()
     print(
