@@ -6,8 +6,9 @@
 1. 把每个候选招式放进真实 ``NPlayerEnv`` 中模拟一整个回合；
 2. 对所有对手的当前可支付招式做枚举，组合太多时改为抽样；
 3. 结算有向图、分量、僵局、自爆、淘汰和下一小局/最终胜者；
-4. 按“自己存活/最终获胜/减少对手/保留气与印记”评估结果；无边回合的
-   对手气与印记按对手人数取平均，避免评分尺度随人数增长；
+4. 按“自己存活/最终获胜/减少对手/保留气与印记”评估结果；对手数量惩罚
+   按开局对手数归一化，无边回合的对手气与印记按对手人数取平均，自己
+   气为 0 时还会额外扣分，避免评分尺度随人数增长或过度进攻；
 5. 移除在每个对手样本里都被另一招式压制的候选；
 6. 保留一定随机探索，避免多个 AI 在所有情况下机械地出同一招。
 
@@ -34,13 +35,18 @@ from seven_stars.basic_information import action_ids, action_info
 VALID_ACTIONS = frozenset(action_ids.values())
 DEFAULT_ACTIONS = tuple(sorted(action for action in VALID_ACTIONS if action >= 0))
 
-WIN_SCORE = 1_000_000.0
-DEATH_SCORE = -1_000_000.0
-OPPONENT_PENALTY = 100.0
+# 终局分数与位置分保持同一量级，避免小概率终局结果支配整回合评价；
+# 失败惩罚高于胜利收益，让 AI 更偏防守。
+WIN_SCORE = 20.0
+DEATH_SCORE = -40.0
+# 对手数量按开局对手数归一化后计分，避免人数越多淘汰单个对手越值钱。
+OPPONENT_PENALTY = 13.0
 OWN_QI_WEIGHT = 4.0
 OPPONENT_QI_WEIGHT = 0.5
 OWN_SIGNAL_WEIGHT = 0.08
 OPPONENT_SIGNAL_WEIGHT = 0.03
+# 无边回合结束时自己无气会被对手攻击克制，额外降低评价。
+LOW_QI_PENALTY = 20.0
 
 DEFAULT_SAMPLES = 64
 DEFAULT_EXHAUSTIVE_LIMIT = 256
@@ -179,11 +185,15 @@ class NPlayerAIPolicy:
             return DEATH_SCORE
         if result.grand_winner == player:
             return WIN_SCORE
+        if result.grand_winner is not None:
+            return DEATH_SCORE
 
         opponents = [other for other in result.alive if other != player]
-        value = -OPPONENT_PENALTY * len(opponents)
+        value = -OPPONENT_PENALTY * len(opponents) / max(1, env.n - 1)
         if result.outcome == OUTCOME_NO_EDGE_CONTINUE:
             value += OWN_QI_WEIGHT * env.qi[player]
+            if env.qi[player] <= 0:
+                value -= LOW_QI_PENALTY
             if opponents:
                 value -= OPPONENT_QI_WEIGHT * (
                     sum(env.qi[other] for other in opponents)
@@ -217,25 +227,33 @@ class NPlayerAIPolicy:
 
         scores: dict[int, float] = {}
         sample_scores: dict[int, list[float]] = {}
+        guaranteed_win_actions: list[int] = []
         for action in candidates:
             total = 0.0
             values = []
+            wins_all_samples = True
             for sample in opponent_samples:
                 simulated = _clone_env(env)
                 selected = {player: action}
                 selected.update(zip(opponents, sample))
                 result = simulated.step(selected)
+                if result.grand_winner != player:
+                    wins_all_samples = False
                 value = self._round_value(simulated, result, player)
                 values.append(value)
                 total += value
             sample_scores[action] = values
             scores[action] = total / len(opponent_samples)
+            if wins_all_samples:
+                guaranteed_win_actions.append(action)
 
+        if guaranteed_win_actions:
+            return int(self.rng.choice(guaranteed_win_actions))
         candidates = self._prune_dominated(candidates, sample_scores)
         best = max(scores[action] for action in candidates)
         if len(candidates) == 1:
             return candidates[0]
-        if best < WIN_SCORE and self.rng.random() < self.exploration:
+        if self.rng.random() < self.exploration:
             return int(self.rng.choice(candidates))
 
         weights = [

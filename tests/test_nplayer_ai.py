@@ -3,6 +3,7 @@
 
 运行：python tests/test_nplayer_ai.py
 """
+import math
 import sys
 from pathlib import Path
 
@@ -16,6 +17,8 @@ from seven_stars.NPlayerEnv import NPlayerEnv  # noqa: E402
 from seven_stars.NPlayerPolicy import (  # noqa: E402
     DEFAULT_ACTIONS,
     NPlayerAIPolicy,
+    _candidate_actions,
+    _clone_env,
 )
 from seven_stars.policy import BASE_ACTIONS  # noqa: E402
 
@@ -122,8 +125,8 @@ def test_policy_handles_base_mark_shortage():
     assert only_self_destruct.choose(env2, 0) == 18
 
 
-def test_round_value_normalizes_opponent_resources_by_count():
-    # 同一对手状态重复出现在不同人数里时，资源项的尺度不应该随人数变大。
+def test_round_value_normalizes_opponent_count_and_resources():
+    # 同一对手状态重复出现在不同人数里时，评分尺度不应该随人数变大。
     for n in (2, 3):
         env = NPlayerEnv(n)
         env.qi[:] = [0] + [5] * (n - 1)
@@ -132,8 +135,7 @@ def test_round_value_normalizes_opponent_resources_by_count():
         result = env.step(actions)
         assert result.outcome == 'no_edge_continue'
         value = NPlayerAIPolicy._round_value(env, result, 0)
-        resource_value = value + 100.0 * (n - 1)
-        assert round(resource_value, 6) == 1.5
+        assert round(value, 6) == -11.5
 
         marked_env = NPlayerEnv(n)
         marked_result = marked_env.step(
@@ -143,8 +145,50 @@ def test_round_value_normalizes_opponent_resources_by_count():
         marked_value = NPlayerAIPolicy._round_value(
             marked_env, marked_result, 0
         )
-        marked_resource = marked_value + 100.0 * (n - 1)
-        assert round(marked_resource, 6) == 0.05
+        assert round(marked_value, 6) == -32.95
+
+
+def _mean_candidate_scores(n, qis):
+    env = NPlayerEnv(n)
+    env.qi[:] = qis
+    policy = NPlayerAIPolicy(actions=BASE_ACTIONS, exploration=0.0)
+    opponents, samples = policy._opponent_samples(env, 0)
+    candidates = _candidate_actions(
+        policy.actions, env.qi[0], env.signals[0]
+    )
+    scores = {}
+    values = {}
+    for action in candidates:
+        action_values = []
+        for sample in samples:
+            simulated = _clone_env(env)
+            selected = {0: action}
+            selected.update(zip(opponents, sample))
+            result = simulated.step(selected)
+            action_values.append(
+                NPlayerAIPolicy._round_value(simulated, result, 0)
+            )
+        values[action] = action_values
+        scores[action] = sum(action_values) / len(action_values)
+    kept = NPlayerAIPolicy._prune_dominated(candidates, values)
+    return policy, scores, kept
+
+
+def test_policy_balances_attack_and_guard():
+    # 只有自己有 1 气时，七星和光波的概率应接近。
+    policy, scores, kept = _mean_candidate_scores(
+        5, [1, 0, 0, 0, 0]
+    )
+    assert kept == (0, 2)
+    gap = scores[0] - scores[2]
+    p_energy = 1 / (1 + math.exp(-gap / policy.temperature))
+    assert 0.45 < p_energy < 0.55
+
+    # 全员 1 气时，小防要优于光波。
+    _, scores, kept = _mean_candidate_scores(5, [1] * 5)
+    assert kept == (0, 1, 2)
+    assert scores[1] > scores[2]
+    assert scores[1] > scores[0]
 
 
 def test_policy_can_play_multiple_rounds_with_basic_actions():
@@ -177,13 +221,15 @@ def main():
         test_policy_opens_with_energy_for_every_ai,
         test_policy_prefers_guaranteed_win_even_with_exploration_enabled,
         test_policy_handles_base_mark_shortage,
-        test_round_value_normalizes_opponent_resources_by_count,
+        test_round_value_normalizes_opponent_count_and_resources,
+        test_policy_balances_attack_and_guard,
         test_policy_can_play_multiple_rounds_with_basic_actions,
     ):
         test()
     print(
         'NPLAYER AI TESTS OK: '
-        '全招式支持 / 自爆保护 / 不修改环境 / 确定胜利 / 印记不足 / 连续对局'
+        '全招式支持 / 自爆保护 / 不修改环境 / 确定胜利 / 印记不足 / '
+        '攻防平衡 / 连续对局'
     )
     return 0
 
