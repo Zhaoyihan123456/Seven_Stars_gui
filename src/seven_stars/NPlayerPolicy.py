@@ -7,7 +7,8 @@
 2. 对所有对手的当前可支付招式做枚举，组合太多时改为抽样；
 3. 结算有向图、分量、僵局、自爆、淘汰和下一小局/最终胜者；
 4. 按“自己存活/最终获胜/减少对手/保留气与印记”评估结果；
-5. 保留一定随机探索，避免多个 AI 在所有情况下机械地出同一招。
+5. 移除在每个对手样本里都被另一招式压制的候选；
+6. 保留一定随机探索，避免多个 AI 在所有情况下机械地出同一招。
 
 策略本身不限定基础招式：默认允许全部正常招式（0~28），也可以传入任意
 招式集合。调试模式的“多人对战”会显式传入基础招式 ``(0, 1, 2, 3, 4, 5)``。
@@ -208,17 +209,23 @@ class NPlayerAIPolicy:
             return candidates[0]
 
         scores: dict[int, float] = {}
+        sample_scores: dict[int, list[float]] = {}
         for action in candidates:
             total = 0.0
+            values = []
             for sample in opponent_samples:
                 simulated = _clone_env(env)
                 selected = {player: action}
                 selected.update(zip(opponents, sample))
                 result = simulated.step(selected)
-                total += self._round_value(simulated, result, player)
+                value = self._round_value(simulated, result, player)
+                values.append(value)
+                total += value
+            sample_scores[action] = values
             scores[action] = total / len(opponent_samples)
 
-        best = max(scores.values())
+        candidates = self._prune_dominated(candidates, sample_scores)
+        best = max(scores[action] for action in candidates)
         if len(candidates) == 1:
             return candidates[0]
         if best < WIN_SCORE and self.rng.random() < self.exploration:
@@ -239,6 +246,35 @@ class NPlayerAIPolicy:
             if threshold < cumulative:
                 return action
         return candidates[-1]
+
+    @staticmethod
+    def _prune_dominated(
+        candidates: tuple[int, ...],
+        sample_scores: Mapping[int, list[float]],
+    ) -> tuple[int, ...]:
+        """移除在所有对手样本里都不优于另一招式的候选。"""
+
+        kept = []
+        for candidate in candidates:
+            candidate_values = sample_scores[candidate]
+            dominated = False
+            for other in candidates:
+                if other == candidate:
+                    continue
+                other_values = sample_scores[other]
+                if len(other_values) != len(candidate_values):
+                    continue
+                if (
+                    all(a >= b for a, b in zip(other_values, candidate_values))
+                    and any(
+                        a > b for a, b in zip(other_values, candidate_values)
+                    )
+                ):
+                    dominated = True
+                    break
+            if not dominated:
+                kept.append(candidate)
+        return tuple(kept) or candidates
 
     def choose(self, env: NPlayerEnv, player: int) -> int:
         """为 ``player`` 在当前 ``env`` 状态下选择一个招式。"""

@@ -70,6 +70,21 @@ def test_policy_avoids_unaffordable_actions_and_does_not_mutate_env():
     assert _snapshot(env) == before
 
 
+def test_policy_opens_with_energy_for_every_ai():
+    # 0 气时七星严格优于小防；即使探索概率拉满，也不应该随机出小防。
+    for n in (2, 3, 4, 5):
+        for seed in range(50):
+            np.random.seed(seed)
+            env = NPlayerEnv(n)
+            policy = NPlayerAIPolicy(
+                actions=BASE_ACTIONS,
+                samples=16,
+                exhaustive_limit=64,
+                exploration=1.0,
+            )
+            assert [policy.choose(env, player) for player in env.alive] == [0] * n
+
+
 def test_policy_prefers_guaranteed_win_even_with_exploration_enabled():
     env = NPlayerEnv(2)
     env.qi[:] = [1, 1]
@@ -134,6 +149,7 @@ def main():
     for test in (
         test_policy_supports_all_normal_actions_by_default,
         test_policy_avoids_unaffordable_actions_and_does_not_mutate_env,
+        test_policy_opens_with_energy_for_every_ai,
         test_policy_prefers_guaranteed_win_even_with_exploration_enabled,
         test_policy_handles_base_mark_shortage,
         test_policy_can_play_multiple_rounds_with_basic_actions,
